@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Мій журнал</title>
+
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font-family: Arial, sans-serif;
+    color: #6b3a52;
+    background:
+        radial-gradient(ellipse at 15% 20%, #fff0f6 0%, transparent 45%),
+        radial-gradient(ellipse at 90% 80%, #f7b9d4 0%, transparent 50%),
+        linear-gradient(135deg, #f9cadd, #eea9c8, #f8d5e5);
+    overflow-x: hidden;
+}
+body::before {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    pointer-events: none;
+    opacity: 0.3;
+    background: repeating-linear-gradient(125deg, transparent 0, transparent 35px, #fff 36px, transparent 38px, transparent 75px);
+}
+body::after {
+    content: "";
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    right: -180px;
+    top: -180px;
+    border: 2px solid #ffffff70;
+    border-radius: 50%;
+    box-shadow: 0 0 0 30px #ffffff18, 0 0 0 65px #ffffff15, 0 0 0 100px #ffffff12;
+    pointer-events: none;
+}
+
+header { position: relative; z-index: 1; padding: 22px 24px 0; text-align: center; }
+header h1 { margin: 0; color: #a94e78; font-size: 30px; letter-spacing: 1px; }
+
+main {
+    position: relative;
+    z-index: 1;
+    width: calc(100% - 32px);
+    max-width: 440px;
+    margin: 40px auto 30px;
+    padding: 36px 28px;
+    background: #fff9fcdd;
+    border: 1px solid #fff;
+    border-radius: 26px;
+    box-shadow: 0 15px 45px #a94e7825;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+main.wide { max-width: 980px; padding: 24px 18px; margin-top: 24px; }
+
+section { text-align: center; }
+.logo { font-size: 65px; margin-bottom: 12px; }
+h2 { color: #a94e78; font-size: 26px; margin: 8px 0 10px; }
+p { color: #8a5570; font-size: 15px; line-height: 1.7; margin: 0 0 8px; }
+
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+.btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 13px;
+    font-size: 16px;
+    font-weight: bold;
+    transition: transform .25s, filter .25s;
+}
+.btn:hover { transform: translateY(-3px); filter: brightness(1.04); }
+.btn.primary { color: #fff; background: linear-gradient(135deg, #c8508a, #b03f78); box-shadow: 0 5px 15px #c85c9140; }
+.btn.secondary { color: #9c3d6b; background: #fce3ef; border: 1px solid #f2c3d8; }
+.btn.small { width: auto; margin: 0; padding: 10px 16px; font-size: 14px; }
+.link { background: none; border: none; color: #a94e78; text-decoration: underline; padding: 6px; font-size: 14px; }
+
+button:focus-visible, input:focus-visible {
+    outline: 3px solid #b03f78;
+    outline-offset: 3px;
+}
+
+.form { text-align: left; margin-top: 18px; }
+label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: bold; color: #8a4467; }
+input {
+    width: 100%;
+    padding: 13px 14px;
+    font: inherit;
+    font-size: 16px;
+    color: #5a2e44;
+    background: #fff;
+    border: 1px solid #e8b6cc;
+    border-radius: 12px;
+}
+input[aria-invalid="true"] { border-color: #c0305f; background: #fff4f7; }
+label.check { display: flex; align-items: center; gap: 10px; font-weight: normal; margin-top: 16px; }
+input[type="checkbox"] { width: 20px; height: 20px; padding: 0; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 90px; }
+.pw-wrap .link { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+.hint { font-size: 13px; color: #8a5570; margin: 5px 0 0; line-height: 1.4; }
+.msg { min-height: 22px; margin: 14px 0 0; font-size: 14px; font-weight: bold; text-align: center; color: #b3254f; }
+.msg.ok { color: #2f7a4f; }
+.msg:not(:empty) { padding: 10px 12px; border-radius: 10px; background: #fde8ee; border: 1px solid #f3b4c5; }
+.msg.ok:not(:empty) { background: #e9f7ee; border-color: #b6e0c4; }
+.switch { text-align: center; margin-top: 10px; font-size: 14px; }
+.warn { font-size: 13px; line-height: 1.5; color: #7a3b00; background: #fff3dc; border: 1px solid #f0d49a; border-radius: 10px; padding: 10px 12px; text-align: left; }
+
+/* Список журналів і кнопка + */
+.jlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+.jlist .wait { grid-column: 1 / -1; }
+.jcard {
+    min-height: 100px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    color: #8a3a62;
+    background: #fff;
+    border: 1px solid #f2c3d8;
+    border-radius: 16px;
+    box-shadow: 0 6px 16px #a94e7814;
+    transition: transform .2s;
+}
+.jcard:hover { transform: translateY(-3px); }
+.jcard .t { font-weight: bold; font-size: 16px; word-break: break-word; }
+.jcard .r { font-size: 13px; color: #84506b; }
+.jcard.plus { font-size: 52px; line-height: 1; color: #b03f78; background: #fce3ef; border: 2px dashed #e08bb0; }
+
+/* Журнал */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.saved { font-size: 13px; color: #2f7a4f; font-weight: bold; }
+.saved.off { color: #b3254f; }
+.title-row { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; text-align: left; }
+.title-row > div { flex: 1 1 200px; }
+.range { font-weight: bold; color: #a94e78; padding-bottom: 12px; }
+.legend { text-align: left; font-size: 13px; margin: 10px 0 0; color: #7a4a62; }
+
+.table-wrap { margin-top: 12px; overflow: auto; max-height: 72vh; background: #fff; border: 1px solid #e3a9c3; border-radius: 12px; }
+table { border-collapse: separate; border-spacing: 0; text-align: center; }
+th, td { padding: 0; border-right: 1px solid #f0c4d7; border-bottom: 1px solid #f0c4d7; }
+thead th { position: sticky; top: 0; z-index: 2; background: #fbe1ee; padding: 8px 4px; font-size: 14px; color: #8a3a62; min-width: 46px; }
+thead th small { display: block; font-weight: normal; color: #84506b; font-size: 12px; }
+thead th.we { background: #f6cfe2; }
+.num { width: 36px; min-width: 36px; font-size: 13px; color: #84506b; position: sticky; left: 0; background: #fff; z-index: 1; }
+.nm { min-width: 190px; position: sticky; left: 36px; background: #fff; z-index: 1; }
+thead th.num, thead th.nm { z-index: 3; background: #fbe1ee; }
+.nm input { border: none; border-radius: 0; background: transparent; padding: 10px; font-size: 15px; text-align: left; }
+.cnt { min-width: 52px; font-size: 13px; color: #84506b; }
+.cell {
+    display: block;
+    width: 100%;
+    height: 40px;
+    min-width: 46px;
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    font-weight: bold;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+}
+.cell:hover { background: #fce3ef; }
+.cell[data-v="p"] { color: #2f7a4f; background: #eaf7ef; }
+.cell[data-v="a"] { color: #b3254f; background: #fdecef; }
+.table-wrap :focus-visible { outline-offset: -3px; }
+
+footer { position: relative; z-index: 1; text-align: center; padding: 20px; margin-top: auto; color: #84506b; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .btn, .jcard { transition: none; }
+    .btn:hover, .jcard:hover { transform: none; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>♡ Мій журнал ♡</h1>
+</header>
+
+<main id="app">
+
+    <!-- Завантаження -->
+    <section id="view-loading">
+        <div class="logo" aria-hidden="true">📚</div>
+        <p role="status">Завантаження…</p>
+    </section>
+
+    <!-- Привітання -->
+    <section id="view-home" hidden>
+        <div class="logo" aria-hidden="true">📚</div>
+        <h2>Вітаємо!</h2>
+        <p>Ваш особистий електронний журнал.<br>Учні, заняття та відвідування в одному місці.</p>
+        <p class="warn" id="fb-error" hidden>Не вдалося підключитися до Firebase. Перевірте інтернет і відкрийте сторінку знову. Якщо ви відкрили файл у вбудованому перегляді, відкрийте його у браузері або з сайту.<br><small id="fb-detail"></small></p>
+        <button class="btn primary" data-go="login">Увійти</button>
+        <button class="btn secondary" data-go="register">Зареєструватися</button>
+    </section>
+
+    <!-- Вхід -->
+    <section id="view-login" hidden>
+        <h2>Вхід</h2>
+        <div class="form" id="login-form" role="form" aria-label="Вхід">
+            <label for="login-email">Електронна пошта</label>
+            <input id="login-email" type="email" autocomplete="email">
+
+            <label for="login-password">Пароль</label>
+            <div class="pw-wrap">
+                <input id="login-password" type="password" autocomplete="current-password">
+                <button type="button" class="link" data-toggle="login-password" aria-label="Показати пароль">Показати</button>
+            </div>
+
+            <p class="msg" id="login-msg" role="alert"></p>
+            <button class="btn primary" type="button" id="login-submit">Увійти</button>
+        </div>
+        <div class="switch">Ще немає акаунта? <button class="link" data-go="register">Зареєструватися</button></div>
+        <button class="link" data-go="home">← Назад</button>
+    </section>
+
+    <!-- Реєстрація -->
+    <section id="view-register" hidden>
+        <h2>Реєстрація</h2>
+        <div class="form" id="register-form" role="form" aria-label="Реєстрація">
+            <label for="reg-name">Ім’я</label>
+            <input id="reg-name" type="text" autocomplete="name">
+
+            <label for="reg-email">Електронна пошта</label>
+            <input id="reg-email" type="email" autocomplete="email">
+
+            <label for="reg-password">Пароль</label>
+            <div class="pw-wrap">
+                <input id="reg-password" type="password" autocomplete="new-password" aria-describedby="pw-hint">
+                <button type="button" class="link" data-toggle="reg-password" aria-label="Показати пароль">Показати</button>
+            </div>
+            <p class="hint" id="pw-hint">Мінімум 6 символів.</p>
+
+            <label for="reg-password2">Повторіть пароль</label>
+            <input id="reg-password2" type="password" autocomplete="new-password">
+
+            <p class="msg" id="register-msg" role="alert"></p>
+            <button class="btn primary" type="button" id="register-submit">Створити акаунт</button>
+        </div>
+        <div class="switch">Вже є акаунт? <button class="link" data-go="login">Увійти</button></div>
+        <button class="link" data-go="home">← Назад</button>
+    </section>
+
+    <!-- Головний екран: список журналів і кнопка + -->
+    <section id="view-menu" hidden>
+        <h2 id="menu-title">Вітаємо!</h2>
+        <p>Натисніть <b>+</b>, щоб створити журнал, або оберіть збережений.</p>
+        <div class="jlist" id="jlist"></div>
+        <input type="file" id="open-file" accept=".json,application/json" hidden>
+        <p class="msg" id="menu-msg" role="alert"></p>
+        <button class="link" id="import">Відкрити журнал з файлу</button>
+        <button class="link" id="logout">Вийти</button>
+    </section>
+
+    <!-- Новий журнал: період -->
+    <section id="view-new" hidden>
+        <h2>Новий журнал</h2>
+        <div class="form" id="new-form" role="form" aria-label="Новий журнал">
+            <label for="n-title">Назва (необов’язково)</label>
+            <input id="n-title" type="text" maxlength="40" placeholder="Наприклад, 5-А">
+
+            <label for="n-from">З якого числа</label>
+            <input id="n-from" type="date">
+
+            <label for="n-to">По яке число</label>
+            <input id="n-to" type="date">
+
+            <label class="check" for="n-weekend"><input id="n-weekend" type="checkbox"> Додати суботу й неділю</label>
+
+            <p class="msg" id="new-msg" role="alert"></p>
+            <button class="btn primary" type="button" id="n-create">Створити журнал</button>
+        </div>
+        <button class="link" data-go="menu">← Назад</button>
+    </section>
+
+    <!-- Журнал -->
+    <section id="view-journal" hidden>
+        <div class="topbar">
+            <button class="btn secondary small" data-go="menu">← Меню</button>
+            <span class="saved" id="saved" aria-live="polite"></span>
+            <div class="actions">
+                <button class="btn primary small" id="save-file">Зберегти у файл</button>
+                <button class="btn secondary small" id="del-journal">Видалити</button>
+            </div>
+        </div>
+
+        <div class="title-row">
+            <div>
+                <label for="j-title">Назва журналу</label>
+                <input id="j-title" type="text" maxlength="40" placeholder="Наприклад, 5-А">
+            </div>
+            <div class="range" id="range"></div>
+        </div>
+
+        <p class="legend">Ліва кнопка миші — ✓ (є), права — ✗ (немає), ще раз — очистити. На телефоні: дотик — ✓, довгий дотик — ✗. З клавіатури: Enter — ✓, X — ✗, Delete — очистити.</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead id="head"></thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>♡ Мій журнал © <span id="year">2026</span> ♡</footer>
+
+<script type="module">
+const firebaseConfig = {
+    apiKey: "AIzaSyCX7vhO9LAc7Lc8ZZszxmz4Y1ga6IY7g3U",
+    authDomain: "gradebook-cb8c1.firebaseapp.com",
+    projectId: "gradebook-cb8c1",
+    storageBucket: "gradebook-cb8c1.firebasestorage.app",
+    messagingSenderId: "193751027037",
+    appId: "1:193751027037:web:b934744b375a31f73a6cb4",
+    measurementId: "G-YHL1MQ5GMN"
+};
+const FB_BASE = "https://www.gstatic.com/firebasejs/13.4.0/";
+
+const $ = (id) => document.getElementById(id);
+const ROWS = 25;
+const MAX_DAYS = 400;
+const DAY_NAMES = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+
+/* ---------- Firebase (підключається з інтернету; якщо не вийшло, сторінка покаже пояснення) ---------- */
+let fb = null;
+let fbError = "";
+async function initFirebase() {
+    let step = "завантаження бібліотек Firebase з gstatic.com";
+    try {
+        const [appM, authM, fsM] = await Promise.all([
+            import(FB_BASE + "firebase-app.js"),
+            import(FB_BASE + "firebase-auth.js"),
+            import(FB_BASE + "firebase-firestore.js")
+        ]);
+        step = "запуск Firebase";
+        const app = appM.initializeApp(firebaseConfig);
+        step = "запуск входу (Authentication)";
+        let auth;
+        try {
+            auth = authM.initializeAuth(app, {
+                persistence: [authM.indexedDBLocalPersistence, authM.browserLocalPersistence,
+                              authM.browserSessionPersistence, authM.inMemoryPersistence]
+            });
+        } catch (e) { auth = authM.getAuth(app); }
+        step = "запуск бази (Firestore)";
+        let db;
+        try {
+            db = fsM.initializeFirestore(app, {
+                localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() })
+            });
+        } catch (e) { db = fsM.getFirestore(app); }
+        fb = { authM, fsM, auth, db };
+        return true;
+    } catch (e) {
+        console.error("Firebase:", e);
+        fbError = step + " — " + ((e && (e.code || e.message)) || String(e));
+        return false;
+    }
+}
+
+const jDoc = (uid, id) => fb.fsM.doc(fb.db, "users", uid, "journals", id);
+const jCol = (uid) => fb.fsM.collection(fb.db, "users", uid, "journals");
+
+/* ---------- Помилки ---------- */
+function authError(e) {
+    switch (e && e.code) {
+        case "auth/email-already-in-use": return "Акаунт з цією поштою вже існує. Спробуйте увійти.";
+        case "auth/invalid-email": return "Некоректна електронна пошта.";
+        case "auth/weak-password": return "Пароль надто слабкий (мінімум 6 символів).";
+        case "auth/invalid-credential":
+        case "auth/invalid-login-credentials":
+        case "auth/wrong-password":
+        case "auth/user-not-found": return "Неправильна пошта або пароль.";
+        case "auth/too-many-requests": return "Забагато спроб. Зачекайте трохи й спробуйте знову.";
+        case "auth/network-request-failed": return "Немає зв’язку з інтернетом.";
+        case "auth/operation-not-allowed": return "У Firebase не ввімкнено вхід за поштою та паролем (Authentication → Sign-in method).";
+        case "auth/unauthorized-domain": return "Ця адреса сайту не дозволена у Firebase (Authentication → Settings → Authorized domains).";
+        case "auth/operation-not-supported-in-this-environment": return "Firebase не працює в такому режимі відкриття. Відкрийте сторінку з сайту (http/https).";
+        default: return "Помилка: " + ((e && (e.code || e.message)) || "невідома");
+    }
+}
+function dbError(e) {
+    const c = (e && e.code) || "";
+    if (c === "permission-denied") return "Немає доступу до бази. Перевірте правила Firestore.";
+    if (c === "unavailable") return "Немає зв’язку з базою. Перевірте інтернет.";
+    return "Помилка бази: " + (c || (e && e.message) || "невідома");
+}
+
+/* ---------- Екрани ---------- */
+const views = ["loading", "home", "login", "register", "menu", "new", "journal"];
+function show(name) {
+    views.forEach((v) => { $("view-" + v).hidden = v !== name; });
+    $("app").classList.toggle("wide", name === "journal");
+    document.querySelectorAll(".msg").forEach((m) => { m.textContent = ""; m.classList.remove("ok"); });
+    const first = $("view-" + name).querySelector("input:not([hidden]), button");
+    if (first) first.focus({ preventScroll: true });
+}
+document.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-go]");
+    if (go) { go.dataset.go === "menu" ? openMenu() : show(go.dataset.go); return; }
+    const tg = e.target.closest("[data-toggle]");
+    if (tg) {
+        const input = $(tg.dataset.toggle);
+        const hidden = input.type === "password";
+        input.type = hidden ? "text" : "password";
+        tg.textContent = hidden ? "Сховати" : "Показати";
+        tg.setAttribute("aria-label", hidden ? "Сховати пароль" : "Показати пароль");
+    }
+});
+
+function setMsg(id, text, ok) {
+    const el = $(id);
+    el.textContent = text;
+    el.classList.toggle("ok", !!ok);
+    if (text) el.scrollIntoView({ block: "nearest" });
+}
+const markInvalid = (input, bad) => input.setAttribute("aria-invalid", bad ? "true" : "false");
+const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+// Без <form>: у вбудованому перегляді відправка форм заборонена
+function wireForm(formId, buttonId, handler) {
+    $(buttonId).addEventListener("click", handler);
+    $(formId).addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); handler(); }
+    });
+}
+function resetFields(formId) {
+    $(formId).querySelectorAll("input").forEach((i) => {
+        i.value = "";
+        if (i.id.indexOf("password") !== -1) i.type = "password";
+        markInvalid(i, false);
+    });
+    $(formId).querySelectorAll("[data-toggle]").forEach((b) => {
+        b.textContent = "Показати";
+        b.setAttribute("aria-label", "Показати пароль");
+    });
+}
+async function withBusy(btnId, fn) {
+    const btn = $(btnId);
+    btn.disabled = true;
+    try { await fn(); } finally { btn.disabled = false; }
+}
+
+/* ---------- Акаунт ---------- */
+let currentUser = null;
+let authBusy = false;   // під час реєстрації/входу не реагуємо на подію Firebase двічі
+
+async function doRegister() {
+    const name = $("reg-name").value.trim();
+    const email = $("reg-email").value.trim().toLowerCase();
+    const pw = $("reg-password").value;
+    const pw2 = $("reg-password2").value;
+
+    const checks = [
+        [$("reg-name"), name.length >= 2, "Введіть ім’я (мінімум 2 символи)."],
+        [$("reg-email"), emailOk(email), "Введіть коректну електронну пошту."],
+        [$("reg-password"), pw.length >= 6, "Пароль має містити щонайменше 6 символів."],
+        [$("reg-password2"), pw === pw2, "Паролі не збігаються."]
+    ];
+    checks.forEach(([input, ok]) => markInvalid(input, !ok));
+    const bad = checks.find(([, ok]) => !ok);
+    if (bad) { setMsg("register-msg", bad[2]); bad[0].focus(); return; }
+    if (!fb) { setMsg("register-msg", "Немає підключення до Firebase. Перевірте інтернет і відкрийте сторінку знову."); return; }
+
+    authBusy = true;
+    try {
+        const cred = await fb.authM.createUserWithEmailAndPassword(fb.auth, email, pw);
+        try { await fb.authM.updateProfile(cred.user, { displayName: name }); } catch (e) { /* ім'я не критичне */ }
+        currentUser = cred.user;
+        resetFields("register-form");
+        setMsg("register-msg", "Акаунт створено!", true);
+        authBusy = false;
+        setTimeout(openMenu, 500);
+    } catch (e) {
+        authBusy = false;
+        if (e && e.code === "auth/email-already-in-use") markInvalid($("reg-email"), true);
+        setMsg("register-msg", authError(e));
+    }
+}
+
+async function doLogin() {
+    const email = $("login-email").value.trim().toLowerCase();
+    const pw = $("login-password").value;
+    markInvalid($("login-email"), false);
+    markInvalid($("login-password"), false);
+    if (!emailOk(email) || !pw) { setMsg("login-msg", "Введіть пошту та пароль."); return; }
+    if (!fb) { setMsg("login-msg", "Немає підключення до Firebase. Перевірте інтернет і відкрийте сторінку знову."); return; }
+
+    authBusy = true;
+    try {
+        const cred = await fb.authM.signInWithEmailAndPassword(fb.auth, email, pw);
+        currentUser = cred.user;
+        resetFields("login-form");
+        authBusy = false;
+        openMenu();
+    } catch (e) {
+        authBusy = false;
+        markInvalid($("login-password"), true);
+        setMsg("login-msg", authError(e));
+    }
+}
+
+wireForm("register-form", "register-submit", () => withBusy("register-submit", doRegister));
+wireForm("login-form", "login-submit", () => withBusy("login-submit", doLogin));
+
+$("logout").addEventListener("click", async () => {
+    // даємо до 3 секунд, щоб дозберегти останні зміни
+    await Promise.race([flush(), new Promise((r) => setTimeout(r, 3000))]);
+    try { await fb.authM.signOut(fb.auth); } catch (e) {}
+    currentUser = null;
+    resetStore();
+    show("home");
+});
+
+function onAuth(user) {
+    if (authBusy) return;
+    currentUser = user;
+    if (user) openMenu();
+    else { resetStore(); show("home"); }
+}
+
+/* ---------- Дати ---------- */
+const pad = (n) => String(n).padStart(2, "0");
+const keyOf = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parseKey = (k) => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+const validKey = (k) => typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k) && keyOf(parseKey(k)) === k;
+const fmtFull = (k) => k.slice(8, 10) + "." + k.slice(5, 7) + "." + k.slice(0, 4);
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+function datesOf(j) {
+    const out = [];
+    for (let d = parseKey(j.from); keyOf(d) <= j.to && out.length < MAX_DAYS; d = addDays(d, 1)) {
+        const wd = d.getDay();
+        if (j.weekends || (wd !== 0 && wd !== 6)) out.push(keyOf(d));
+    }
+    return out;
+}
+
+/* ---------- Дані: журнали користувача ---------- */
+let store = { journals: [] };
+let storeUid = null;
+let journal = null;
+let keys = [];
+
+function resetStore() { store = { journals: [] }; storeUid = null; journal = null; dirty.clear(); }
+
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function normJournal(o) {
+    if (!o || typeof o !== "object" || !Array.isArray(o.names)) return null;
+    const names = o.names.slice(0, 60).map((n) => String(n == null ? "" : n).slice(0, 60));
+    while (names.length < ROWS) names.push("");
+
+    const marks = {};
+    if (o.marks && typeof o.marks === "object") {
+        Object.keys(o.marks).forEach((date) => {
+            const src = o.marks[date];
+            if (!validKey(date) || !src || typeof src !== "object") return;
+            const day = {};
+            Object.keys(src).forEach((r) => {
+                if (/^\d+$/.test(r) && +r < names.length && (src[r] === "p" || src[r] === "a")) day[r] = src[r];
+            });
+            if (Object.keys(day).length) marks[date] = day;
+        });
+    }
+
+    let from = validKey(o.from) ? o.from : null;
+    let to = validKey(o.to) ? o.to : null;
+    if (!from || !to) {                       // старі файли без періоду
+        const used = Object.keys(marks).sort();
+        if (used.length) { from = used[0]; to = used[used.length - 1]; }
+        else {
+            const t = new Date();
+            const mon = addDays(t, -((t.getDay() + 6) % 7));
+            from = keyOf(mon); to = keyOf(addDays(mon, 4));
+        }
+    }
+    if (to < from) to = from;
+    const last = keyOf(addDays(parseKey(from), MAX_DAYS - 1));
+    if (to > last) to = last;
+
+    return {
+        id: typeof o.id === "string" && o.id ? o.id : newId(),
+        title: typeof o.title === "string" ? o.title.slice(0, 40) : "",
+        from, to, weekends: !!o.weekends, names, marks,
+        created: Number.isFinite(o.created) ? o.created : Date.now()
+    };
+}
+
+async function loadStore(uid) {
+    const snap = await fb.fsM.getDocs(jCol(uid));
+    const list = snap.docs.map((d) => normJournal(Object.assign({}, d.data(), { id: d.id }))).filter(Boolean);
+    list.sort((a, b) => a.created - b.created);
+    store = { journals: list };
+    storeUid = uid;
+}
+
+/* ---------- Збереження в Firestore (з невеликою затримкою, щоб не писати на кожен клік) ---------- */
+const dirty = new Set();
+let saveTimer = null;
+
+function setSaved(state) {
+    const el = $("saved");
+    const d = new Date();
+    el.classList.toggle("off", state === "err");
+    el.textContent = state === "saving" ? "Зберігаю…"
+        : state === "err" ? "⚠ Не вдалося зберегти, пробую ще раз"
+        : state === "ok" ? "✓ Збережено о " + pad(d.getHours()) + ":" + pad(d.getMinutes())
+        : "✓ Усе збережено";
+}
+
+function touch(j) {
+    dirty.add(j.id);
+    setSaved("saving");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flush, 500);
+}
+
+async function flush() {
+    clearTimeout(saveTimer);
+    if (!currentUser || !fb || !dirty.size) return;
+    const uid = currentUser.uid;
+    const ids = Array.from(dirty);
+    dirty.clear();
+    try {
+        await Promise.all(ids.map((id) => {
+            const j = store.journals.find((x) => x.id === id);
+            return j ? fb.fsM.setDoc(jDoc(uid, id), JSON.parse(JSON.stringify(j))) : null;
+        }));
+        setSaved(dirty.size ? "saving" : "ok");
+    } catch (e) {
+        ids.forEach((id) => dirty.add(id));
+        setSaved("err");
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(flush, 5000);
+    }
+}
+window.addEventListener("pagehide", flush);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+
+/* ---------- Головний екран ---------- */
+async function openMenu() {
+    if (!currentUser) { show("home"); return; }
+    const uid = currentUser.uid;
+    $("menu-title").textContent = "Вітаємо, " + (currentUser.displayName || currentUser.email || "") + "!";
+    show("menu");
+
+    if (storeUid !== uid) {
+        const wait = document.createElement("p");
+        wait.className = "wait";
+        wait.textContent = "Завантажую ваші журнали…";
+        $("jlist").replaceChildren(wait);
+        try { await loadStore(uid); }
+        catch (e) { setMsg("menu-msg", dbError(e)); }
+        if (!currentUser || currentUser.uid !== uid) return;
+    }
+    renderMenu();
+}
+
+function renderMenu() {
+    const box = $("jlist");
+    box.replaceChildren();
+
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "jcard plus";
+    add.textContent = "+";
+    add.setAttribute("aria-label", "Новий журнал");
+    add.addEventListener("click", openNew);
+    box.appendChild(add);
+
+    store.journals.forEach((j) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "jcard";
+        const t = document.createElement("span");
+        t.className = "t";
+        t.textContent = j.title.trim() || "Журнал";
+        const r = document.createElement("span");
+        r.className = "r";
+        r.textContent = fmtFull(j.from) + " – " + fmtFull(j.to);
+        b.append(t, r);
+        b.addEventListener("click", () => openJournal(j.id));
+        box.appendChild(b);
+    });
+}
+
+/* ---------- Створення журналу ---------- */
+function openNew() {
+    const t = new Date();
+    $("n-title").value = "";
+    $("n-from").value = keyOf(t);
+    $("n-to").value = keyOf(addDays(t, 30));
+    $("n-weekend").checked = false;
+    markInvalid($("n-from"), false);
+    markInvalid($("n-to"), false);
+    show("new");
+}
+
+function doCreate() {
+    const from = $("n-from").value;
+    const to = $("n-to").value;
+    const weekends = $("n-weekend").checked;
+    markInvalid($("n-from"), !validKey(from));
+    markInvalid($("n-to"), !validKey(to));
+
+    if (!validKey(from) || !validKey(to)) { setMsg("new-msg", "Вкажіть обидві дати: з якого і по яке число."); return; }
+    if (to < from) { markInvalid($("n-to"), true); setMsg("new-msg", "Кінцева дата не може бути раніше початкової."); return; }
+    if ((parseKey(to) - parseKey(from)) / 86400000 >= MAX_DAYS) { markInvalid($("n-to"), true); setMsg("new-msg", "Період задовгий: максимум " + MAX_DAYS + " днів."); return; }
+
+    const j = normJournal({ title: $("n-title").value.trim(), from, to, weekends, names: [], marks: {} });
+    if (!datesOf(j).length) { setMsg("new-msg", "У цьому періоді немає будніх днів. Увімкніть суботу й неділю або змініть дати."); return; }
+
+    store.journals.push(j);
+    touch(j);
+    flush();
+    openJournal(j.id);
+}
+wireForm("new-form", "n-create", doCreate);
+
+/* ---------- Таблиця журналу ---------- */
+const cells = [];   // cells[рядок][колонка]
+const counts = [];  // counts[рядок]
+let delArmed = false;
+let delTimer = null;
+
+function openJournal(id) {
+    journal = store.journals.find((j) => j.id === id);
+    if (!journal) { openMenu(); return; }
+    keys = datesOf(journal);
+    $("j-title").value = journal.title;
+    $("range").textContent = fmtFull(journal.from) + " – " + fmtFull(journal.to);
+    buildTable();
+    show("journal");
+    setSaved(dirty.size ? "saving" : "idle");
+    delArmed = false;
+    $("del-journal").textContent = "Видалити";
+}
+
+function buildTable() {
+    const head = $("head");
+    head.replaceChildren();
+    const tr = document.createElement("tr");
+    const mk = (cls, text) => {
+        const th = document.createElement("th");
+        if (cls) th.className = cls;
+        th.scope = "col";
+        th.textContent = text;
+        return th;
+    };
+    tr.append(mk("num", "№"), mk("nm", "Прізвище та ім’я"));
+    keys.forEach((k) => {
+        const d = parseKey(k);
+        const th = mk(d.getDay() === 0 || d.getDay() === 6 ? "we" : "", DAY_NAMES[d.getDay()]);
+        const small = document.createElement("small");
+        small.textContent = k.slice(8, 10) + "." + k.slice(5, 7);
+        th.appendChild(small);
+        tr.appendChild(th);
+    });
+    const nb = mk("cnt", "Нб");
+    nb.title = "Кількість ✗ за весь період";
+    tr.appendChild(nb);
+    head.appendChild(tr);
+
+    const tbody = $("rows");
+    tbody.replaceChildren();
+    cells.length = 0;
+    counts.length = 0;
+
+    journal.names.forEach((name, r) => {
+        const row = document.createElement("tr");
+
+        const num = document.createElement("td");
+        num.className = "num";
+        num.textContent = r + 1;
+
+        const nm = document.createElement("td");
+        nm.className = "nm";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = name;
+        input.maxLength = 60;
+        input.autocomplete = "off";
+        input.setAttribute("aria-label", "Учень " + (r + 1));
+        input.addEventListener("input", () => { journal.names[r] = input.value; touch(journal); });
+        nm.appendChild(input);
+        row.append(num, nm);
+
+        cells[r] = [];
+        keys.forEach((k, c) => {
+            const td = document.createElement("td");
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "cell";
+            b.dataset.r = r;
+            b.dataset.c = c;
+            td.appendChild(b);
+            row.appendChild(td);
+            cells[r][c] = b;
+            paintCell(r, c);
+        });
+
+        const cnt = document.createElement("td");
+        cnt.className = "cnt";
+        counts[r] = cnt;
+        row.appendChild(cnt);
+        tbody.appendChild(row);
+        paintCount(r);
+    });
+}
+
+function paintCell(r, c) {
+    const v = (journal.marks[keys[c]] || {})[r] || "";
+    const b = cells[r][c];
+    b.dataset.v = v;
+    b.textContent = v === "p" ? "✓" : v === "a" ? "✗" : "";
+    const d = parseKey(keys[c]);
+    const who = journal.names[r].trim() || "Учень " + (r + 1);
+    const state = v === "p" ? "є" : v === "a" ? "немає" : "не відмічено";
+    b.setAttribute("aria-label", who + ", " + DAY_NAMES[d.getDay()] + " " + fmtFull(keys[c]) + ": " + state);
+}
+function paintCount(r) {
+    let n = 0;
+    keys.forEach((k) => { if ((journal.marks[k] || {})[r] === "a") n++; });
+    counts[r].textContent = n || "";
+}
+
+function mark(r, c, value) {
+    const key = keys[c];
+    const day = journal.marks[key] || (journal.marks[key] = {});
+    if (day[r] === value) delete day[r]; else day[r] = value;
+    if (!Object.keys(day).length) delete journal.marks[key];
+    paintCell(r, c);
+    paintCount(r);
+    touch(journal);
+}
+
+/* Клітинки: ліва кнопка — ✓, права — ✗, довгий дотик — ✗ */
+const rows = $("rows");
+let pointerType = "mouse";
+let pressTimer = null;
+let longPressAt = 0;
+const target = (e) => {
+    const b = e.target.closest(".cell");
+    return b ? { r: +b.dataset.r, c: +b.dataset.c } : null;
+};
+rows.addEventListener("pointerdown", (e) => {
+    pointerType = e.pointerType;
+    const t = target(e);
+    clearTimeout(pressTimer);
+    if (t && e.pointerType === "touch") {
+        pressTimer = setTimeout(() => { longPressAt = Date.now(); mark(t.r, t.c, "a"); }, 500);
+    }
+});
+["pointerup", "pointercancel", "pointermove", "pointerleave"].forEach((ev) =>
+    rows.addEventListener(ev, () => clearTimeout(pressTimer)));
+rows.addEventListener("click", (e) => {
+    const t = target(e);
+    if (!t || Date.now() - longPressAt < 800) return;
+    mark(t.r, t.c, "p");
+});
+rows.addEventListener("contextmenu", (e) => {
+    const t = target(e);
+    if (!t) return;
+    e.preventDefault();
+    if (pointerType === "touch") return;
+    mark(t.r, t.c, "a");
+});
+rows.addEventListener("keydown", (e) => {
+    const t = target(e);
+    if (!t) return;
+    if (/^[xXчЧ]$/.test(e.key)) { e.preventDefault(); mark(t.r, t.c, "a"); }
+    else if (e.key === "Delete" || e.key === "Backspace") {
+        e.preventDefault();
+        const cur = (journal.marks[keys[t.c]] || {})[t.r];
+        if (cur) mark(t.r, t.c, cur);
+    }
+});
+
+/* Назва, файл, видалення */
+$("j-title").addEventListener("input", (e) => { journal.title = e.target.value; touch(journal); });
+
+$("save-file").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(journal, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    const safe = (journal.title.trim() || "zhurnal").replace(/[\\/:*?"<>|]+/g, "-");
+    a.href = URL.createObjectURL(blob);
+    a.download = "journal-" + safe + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+$("del-journal").addEventListener("click", () => {
+    const btn = $("del-journal");
+    if (!delArmed) {
+        delArmed = true;
+        btn.textContent = "Точно видалити?";
+        clearTimeout(delTimer);
+        delTimer = setTimeout(() => { delArmed = false; btn.textContent = "Видалити"; }, 4000);
+        return;
+    }
+    clearTimeout(delTimer);
+    const id = journal.id;
+    const uid = currentUser.uid;
+    store.journals = store.journals.filter((j) => j.id !== id);
+    dirty.delete(id);
+    fb.fsM.deleteDoc(jDoc(uid, id)).catch((e) => setMsg("menu-msg", dbError(e)));
+    openMenu();
+});
+
+/* Відкрити журнал з файлу (додається до ваших журналів у Firebase) */
+$("import").addEventListener("click", () => $("open-file").click());
+$("open-file").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+        const j = normJournal(JSON.parse(await file.text()));
+        if (!j) throw new Error("format");
+        j.id = newId();
+        j.created = Date.now();
+        store.journals.push(j);
+        touch(j);
+        flush();
+        openJournal(j.id);
+    } catch (err) {
+        setMsg("menu-msg", "Не вдалося відкрити файл. Оберіть файл журналу (.json), збережений тут.");
+    }
+});
+
+/* ---------- Старт ---------- */
+$("year").textContent = new Date().getFullYear();
+(async () => {
+    const ok = await initFirebase();
+    if (!ok) { $("fb-detail").textContent = "Деталі: " + fbError; $("fb-error").hidden = false; show("home"); return; }
+    fb.authM.onAuthStateChanged(fb.auth, onAuth);
+})();
+</script>
+
+</body>
+</html>
