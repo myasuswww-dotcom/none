@@ -107,7 +107,7 @@ input {
 }
 input[aria-invalid="true"] { border-color: #c0305f; background: #fff4f7; }
 label.check { display: flex; align-items: center; gap: 10px; font-weight: normal; margin-top: 16px; }
-input[type="checkbox"] { width: 20px; height: 20px; padding: 0; }
+input[type="checkbox"] { width: 20px; height: 20px; padding: 0; accent-color: #b03f78; }
 .pw-wrap { position: relative; }
 .pw-wrap input { padding-right: 90px; }
 .pw-wrap .link { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
@@ -154,7 +154,7 @@ input[type="checkbox"] { width: 20px; height: 20px; padding: 0; }
 .table-wrap { margin-top: 12px; overflow: auto; max-height: 72vh; background: #fff; border: 1px solid #e3a9c3; border-radius: 12px; }
 table { border-collapse: separate; border-spacing: 0; text-align: center; }
 th, td { padding: 0; border-right: 1px solid #f0c4d7; border-bottom: 1px solid #f0c4d7; }
-thead th { position: sticky; top: 0; z-index: 2; background: #fbe1ee; padding: 8px 4px; font-size: 14px; color: #8a3a62; min-width: 46px; }
+thead th { position: sticky; top: 0; z-index: 2; background: #fbe1ee; padding: 8px 4px; font-size: 14px; color: #8a3a62; min-width: 54px; }
 thead th small { display: block; font-weight: normal; color: #84506b; font-size: 12px; }
 thead th.we { background: #f6cfe2; }
 .num { width: 36px; min-width: 36px; font-size: 13px; color: #84506b; position: sticky; left: 0; background: #fff; z-index: 1; }
@@ -166,7 +166,7 @@ thead th.num, thead th.nm { z-index: 3; background: #fbe1ee; }
     display: block;
     width: 100%;
     height: 40px;
-    min-width: 46px;
+    min-width: 54px;
     border: none;
     background: transparent;
     font-size: 20px;
@@ -179,7 +179,137 @@ thead th.num, thead th.nm { z-index: 3; background: #fbe1ee; }
 .cell:hover { background: #fce3ef; }
 .cell[data-v="p"] { color: #2f7a4f; background: #eaf7ef; }
 .cell[data-v="a"] { color: #b3254f; background: #fdecef; }
+.cell[data-v="g"] { font-size: 17px; }
+.cell[data-g="low"]  { color: #b3254f; background: #fdecef; }
+.cell[data-g="mid"]  { color: #8a5200; background: #fff3dc; }
+.cell[data-g="good"] { color: #6b3fa0; background: #f1ebfa; }
+.cell[data-g="high"] { color: #2f7a4f; background: #eaf7ef; }
+.cell { scroll-margin-left: 250px; scroll-margin-top: 60px; }
 .table-wrap :focus-visible { outline-offset: -3px; }
+
+/* День: «✓ всі», сьогодні */
+.allp {
+    display: block;
+    margin: 5px auto 0;
+    padding: 3px 4px;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: bold;
+    color: #2f7a4f;
+    background: #eaf7ef;
+    border: 1px solid #b6e0c4;
+    border-radius: 8px;
+}
+.allp:hover { background: #d9f1e2; }
+thead th.today { background: #f7aacb; box-shadow: inset 0 -3px 0 #b03f78; }
+td.tc { background: #fff7fb; }
+tbody tr:hover td.num, tbody tr:hover td.nm { background: #fff0f7; }
+.avg { min-width: 52px; font-size: 13px; font-weight: bold; color: #6b3fa0; }
+.del { min-width: 40px; width: 40px; }
+.rm { width: 36px; height: 40px; border: none; background: transparent; color: #b88aa3; font-size: 15px; }
+.rm:hover { color: #b3254f; background: #fdecef; }
+.rm:disabled { opacity: .3; cursor: default; }
+.title-row > .opt { flex: 0 0 auto; padding-bottom: 12px; }
+.opt label.check { margin: 0; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tab {
+    flex: 1 1 170px;
+    padding: 12px 10px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #9c3d6b;
+    background: #fce3ef;
+    border: 1px solid #f2c3d8;
+    border-radius: 13px;
+}
+.tab:hover { background: #f8cfe2; }
+.tab[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, #c8508a, #b03f78); border-color: #b03f78; box-shadow: 0 5px 15px #c85c9140; }
+.page-label { margin: 14px 0 0; text-align: left; font-size: 16px; font-weight: bold; color: #a94e78; }
+/* Сторінка «Теми уроків і домашні завдання» */
+.lessons { display: grid; gap: 14px; margin-top: 14px; text-align: left; }
+.lcard { padding: 14px; background: #fff; border: 1px solid #f0c2d6; border-radius: 16px; }
+.lcard-head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.lnum { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #fce3ef; color: #a94e78; font-weight: bold; margin-bottom: 4px; }
+.lfield { display: flex; flex-direction: column; gap: 4px; margin: 0; min-width: 0; }
+.lfield, .lfield > span { text-align: left; }
+.lfield > span { font-size: 12px; font-weight: bold; color: #a94e78; }
+.lfield input, .lfield textarea { font-weight: normal; }
+.lname { flex: 1 1 240px; }
+.lentry { display: grid; grid-template-columns: 150px 1fr 1.4fr 1fr auto; gap: 10px; align-items: start; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #efc3d7; }
+.lessons textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: 16px;
+    color: #5a2e44;
+    background: #fff;
+    border: 1px solid #e8b6cc;
+    border-radius: 12px;
+    resize: vertical;
+}
+.l-del { align-self: end; width: 40px; height: 46px; border: none; background: transparent; color: #b88aa3; font-size: 16px; border-radius: 10px; }
+.l-del:hover { color: #b3254f; background: #fdecef; }
+@media (max-width: 860px) {
+    .lentry { grid-template-columns: 1fr auto; }
+    .lentry > .lfield { grid-column: 1 / -1; }
+    .lentry > .lfield.ld { grid-column: 1; }
+    .lentry > .l-del { grid-column: 2; grid-row: 1; }
+}
+.under { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.under .hint { margin: 0; }
+
+/* Вибір оцінки */
+#picker {
+    position: fixed;
+    z-index: 30;
+    width: 252px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e3a9c3;
+    border-radius: 16px;
+    box-shadow: 0 12px 34px #a94e7840;
+    text-align: center;
+}
+#picker .row { display: grid; gap: 6px; margin-bottom: 6px; }
+#picker .row.top { grid-template-columns: 1fr; }
+#picker .row.nums { grid-template-columns: repeat(6, 1fr); margin-bottom: 0; }
+#picker button {
+    height: 38px;
+    padding: 0;
+    font-size: 16px;
+    font-weight: bold;
+    color: #8a3a62;
+    background: #fce3ef;
+    border: 1px solid #f2c3d8;
+    border-radius: 10px;
+}
+#picker button:hover { background: #f8cfe2; }
+#picker button[aria-pressed="true"] { color: #fff; background: #b03f78; border-color: #b03f78; }
+#picker button.ok { color: #2f7a4f; background: #eaf7ef; border-color: #b6e0c4; }
+#picker button.no { color: #b3254f; background: #fdecef; border-color: #f3b4c5; }
+#picker button.clr { font-size: 13px; }
+
+/* Повідомлення з «Скасувати» */
+#toast {
+    position: fixed;
+    z-index: 40;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: calc(100% - 24px);
+    padding: 12px 16px;
+    color: #fff;
+    background: #7a2f55;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px #7a2f5560;
+    font-size: 14px;
+}
+#toast button { padding: 6px 12px; font-weight: bold; color: #7a2f55; background: #fff; border: none; border-radius: 8px; }
 
 footer { position: relative; z-index: 1; text-align: center; padding: 20px; margin-top: auto; color: #84506b; font-size: 13px; }
 
@@ -286,6 +416,8 @@ footer { position: relative; z-index: 1; text-align: center; padding: 20px; marg
             <input id="n-to" type="date">
 
             <label class="check" for="n-weekend"><input id="n-weekend" type="checkbox"> Додати суботу й неділю</label>
+            <label class="check" for="n-grades"><input id="n-grades" type="checkbox"> Оцінки (від 1 до 12)</label>
+            <p class="hint">У кожному журналі є сторінки «Відвідуваність» і «Теми уроків і домашні завдання». З галочкою додається ще «Оцінки» (1–12) — її можна ввімкнути й пізніше.</p>
 
             <p class="msg" id="new-msg" role="alert"></p>
             <button class="btn primary" type="button" id="n-create">Створити журнал</button>
@@ -309,22 +441,41 @@ footer { position: relative; z-index: 1; text-align: center; padding: 20px; marg
                 <label for="j-title">Назва журналу</label>
                 <input id="j-title" type="text" maxlength="40" placeholder="Наприклад, 5-А">
             </div>
+            <div class="opt"><label class="check" for="j-grades"><input id="j-grades" type="checkbox"> Оцінки (1–12)</label></div>
             <div class="range" id="range"></div>
         </div>
 
-        <p class="legend">Ліва кнопка миші — ✓ (є), права — ✗ (немає), ще раз — очистити. На телефоні: дотик — ✓, довгий дотик — ✗. З клавіатури: Enter — ✓, X — ✗, Delete — очистити.</p>
+        <div class="tabs" id="tabs" role="group" aria-label="Сторінки журналу">
+            <button type="button" class="tab" id="tab-att" data-page="att">✓ ✗ Відвідуваність</button>
+            <button type="button" class="tab" id="tab-grades" data-page="grades" hidden>12 Оцінки</button>
+            <button type="button" class="tab" id="tab-lessons" data-page="lessons">✎ Теми уроків і домашні завдання</button>
+        </div>
+        <p class="page-label" id="page-label"></p>
+        <p class="legend" id="legend"></p>
 
-        <div class="table-wrap">
+        <div class="table-wrap" id="table-wrap">
             <table>
                 <thead id="head"></thead>
                 <tbody id="rows"></tbody>
             </table>
+        </div>
+
+        <div class="lessons" id="lessons" role="region" aria-label="Теми уроків і домашні завдання" hidden></div>
+
+        <div class="under">
+            <button class="btn secondary small" type="button" id="add-student">+ Додати учня</button>
+            <button class="btn secondary small" type="button" id="sort-names">Сортувати А–Я</button>
+            <span class="hint" id="stud-count"></span>
         </div>
     </section>
 
 </main>
 
 <footer>♡ Мій журнал © <span id="year">2026</span> ♡</footer>
+
+<!-- Поза <main>, бо backdrop-filter ламає position: fixed у дочірніх елементах -->
+<div id="picker" role="dialog" aria-label="Оберіть оцінку" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Скасувати</button></div>
 
 <script type="module">
 const firebaseConfig = {
@@ -339,7 +490,10 @@ const firebaseConfig = {
 const FB_BASE = "https://www.gstatic.com/firebasejs/13.4.0/";
 
 const $ = (id) => document.getElementById(id);
-const ROWS = 25;
+const ROWS = 25;           // стільки рядків у новому журналі
+const MAX_STUDENTS = 60;
+const MAX_LESSONS = 150;   // записів про уроки на одного учня
+const GRADE_RE = /^(?:[1-9]|1[0-2])$/;
 const MAX_DAYS = 400;
 const DAY_NAMES = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 
@@ -405,6 +559,7 @@ function dbError(e) {
     const c = (e && e.code) || "";
     if (c === "permission-denied") return "Немає доступу до бази. Перевірте правила Firestore.";
     if (c === "unavailable") return "Немає зв’язку з базою. Перевірте інтернет.";
+    if (c === "invalid-argument") return "База не приймає ці дані (" + ((e && e.message) || "invalid-argument") + ").";
     return "Помилка бази: " + (c || (e && e.message) || "невідома");
 }
 
@@ -413,6 +568,8 @@ const views = ["loading", "home", "login", "register", "menu", "new", "journal"]
 function show(name) {
     views.forEach((v) => { $("view-" + v).hidden = v !== name; });
     $("app").classList.toggle("wide", name === "journal");
+    closePicker();
+    hideToast();
     document.querySelectorAll(".msg").forEach((m) => { m.textContent = ""; m.classList.remove("ok"); });
     const first = $("view-" + name).querySelector("input:not([hidden]), button");
     if (first) first.focus({ preventScroll: true });
@@ -570,26 +727,42 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 
 function normJournal(o) {
     if (!o || typeof o !== "object" || !Array.isArray(o.names)) return null;
-    const names = o.names.slice(0, 60).map((n) => String(n == null ? "" : n).slice(0, 60));
-    while (names.length < ROWS) names.push("");
+    const names = o.names.slice(0, MAX_STUDENTS).map((n) => String(n == null ? "" : n).slice(0, 60));
+    if (!names.length) while (names.length < ROWS) names.push("");   // доповнюємо лише новий порожній журнал
+    const grades = !!o.grades;
+    const str = (v, n) => String(v == null ? "" : v).slice(0, n);
+    const lessons = names.map((_, i) => {   // lessons[i] — записи про уроки учня з рядка i
+        const ls = o.lessons && typeof o.lessons === "object" ? o.lessons[i] : null;
+        const src = Array.isArray(ls) ? ls : [];
+        return src.slice(0, MAX_LESSONS).map((e) => {
+            if (!e || typeof e !== "object") return null;
+            const x = { d: validKey(e.d) ? e.d : "", t: str(e.t, 200), h: str(e.h, 600), c: str(e.c, 400) };
+            return (x.t || x.h || x.c) ? x : null;
+        }).filter(Boolean);
+    });
 
-    const marks = {};
-    if (o.marks && typeof o.marks === "object") {
-        Object.keys(o.marks).forEach((date) => {
-            const src = o.marks[date];
+    const marks = {};    // ✓ / ✗ — сторінка «Відвідуваність»
+    const gmarks = {};   // оцінки 1–12 — сторінка «Оцінки»
+    const readMarks = (all, allowAtt) => {
+        if (!all || typeof all !== "object") return;
+        Object.keys(all).forEach((date) => {
+            const src = all[date];
             if (!validKey(date) || !src || typeof src !== "object") return;
-            const day = {};
             Object.keys(src).forEach((r) => {
-                if (/^\d+$/.test(r) && +r < names.length && (src[r] === "p" || src[r] === "a")) day[r] = src[r];
+                if (!/^\d+$/.test(r) || +r >= names.length) return;
+                const v = String(src[r]);
+                if (allowAtt && (v === "p" || v === "a")) (marks[date] || (marks[date] = {}))[r] = v;
+                else if (grades && GRADE_RE.test(v)) (gmarks[date] || (gmarks[date] = {}))[r] = v;
             });
-            if (Object.keys(day).length) marks[date] = day;
         });
-    }
+    };
+    readMarks(o.marks, true);     // у ранніх версіях оцінки могли лежати разом із ✓/✗
+    readMarks(o.gmarks, false);
 
     let from = validKey(o.from) ? o.from : null;
     let to = validKey(o.to) ? o.to : null;
     if (!from || !to) {                       // старі файли без періоду
-        const used = Object.keys(marks).sort();
+        const used = Object.keys(marks).concat(Object.keys(gmarks)).sort();
         if (used.length) { from = used[0]; to = used[used.length - 1]; }
         else {
             const t = new Date();
@@ -604,7 +777,7 @@ function normJournal(o) {
     return {
         id: typeof o.id === "string" && o.id ? o.id : newId(),
         title: typeof o.title === "string" ? o.title.slice(0, 40) : "",
-        from, to, weekends: !!o.weekends, names, marks,
+        from, to, weekends: !!o.weekends, grades, names, marks, gmarks, lessons,
         created: Number.isFinite(o.created) ? o.created : Date.now()
     };
 }
@@ -626,7 +799,7 @@ function setSaved(state) {
     const d = new Date();
     el.classList.toggle("off", state === "err");
     el.textContent = state === "saving" ? "Зберігаю…"
-        : state === "err" ? "⚠ Не вдалося зберегти, пробую ще раз"
+        : state === "err" ? "⚠ Не вдалося зберегти: " + lastSaveError + " Пробую ще раз"
         : state === "ok" ? "✓ Збережено о " + pad(d.getHours()) + ":" + pad(d.getMinutes())
         : "✓ Усе збережено";
 }
@@ -638,6 +811,19 @@ function touch(j) {
     saveTimer = setTimeout(flush, 500);
 }
 
+let lastSaveError = "";
+/* Firestore не дозволяє масиви в масивах, тому записи про уроки пишемо як {"0": [...], "3": [...]} */
+function toDb(j) {
+    const c = JSON.parse(JSON.stringify(j));
+    const L = {};
+    (c.lessons || []).forEach((a, i) => {
+        const real = (a || []).filter((e) => e.t || e.h || e.c);   // порожні заготовки в базу не пишемо
+        if (real.length) L[i] = real;
+    });
+    c.lessons = L;
+    return c;
+}
+
 async function flush() {
     clearTimeout(saveTimer);
     if (!currentUser || !fb || !dirty.size) return;
@@ -647,10 +833,12 @@ async function flush() {
     try {
         await Promise.all(ids.map((id) => {
             const j = store.journals.find((x) => x.id === id);
-            return j ? fb.fsM.setDoc(jDoc(uid, id), JSON.parse(JSON.stringify(j))) : null;
+            return j ? fb.fsM.setDoc(jDoc(uid, id), toDb(j)) : null;
         }));
         setSaved(dirty.size ? "saving" : "ok");
     } catch (e) {
+        console.error("Збереження:", e);
+        lastSaveError = dbError(e);
         ids.forEach((id) => dirty.add(id));
         setSaved("err");
         clearTimeout(saveTimer);
@@ -700,7 +888,7 @@ function renderMenu() {
         t.textContent = j.title.trim() || "Журнал";
         const r = document.createElement("span");
         r.className = "r";
-        r.textContent = fmtFull(j.from) + " – " + fmtFull(j.to);
+        r.textContent = fmtFull(j.from) + " – " + fmtFull(j.to) + (j.grades ? " · оцінки" : "");
         b.append(t, r);
         b.addEventListener("click", () => openJournal(j.id));
         box.appendChild(b);
@@ -714,6 +902,7 @@ function openNew() {
     $("n-from").value = keyOf(t);
     $("n-to").value = keyOf(addDays(t, 30));
     $("n-weekend").checked = false;
+    $("n-grades").checked = false;
     markInvalid($("n-from"), false);
     markInvalid($("n-to"), false);
     show("new");
@@ -723,6 +912,7 @@ function doCreate() {
     const from = $("n-from").value;
     const to = $("n-to").value;
     const weekends = $("n-weekend").checked;
+    const grades = $("n-grades").checked;
     markInvalid($("n-from"), !validKey(from));
     markInvalid($("n-to"), !validKey(to));
 
@@ -730,7 +920,7 @@ function doCreate() {
     if (to < from) { markInvalid($("n-to"), true); setMsg("new-msg", "Кінцева дата не може бути раніше початкової."); return; }
     if ((parseKey(to) - parseKey(from)) / 86400000 >= MAX_DAYS) { markInvalid($("n-to"), true); setMsg("new-msg", "Період задовгий: максимум " + MAX_DAYS + " днів."); return; }
 
-    const j = normJournal({ title: $("n-title").value.trim(), from, to, weekends, names: [], marks: {} });
+    const j = normJournal({ title: $("n-title").value.trim(), from, to, weekends, grades, names: [], marks: {} });
     if (!datesOf(j).length) { setMsg("new-msg", "У цьому періоді немає будніх днів. Увімкніть суботу й неділю або змініть дати."); return; }
 
     store.journals.push(j);
@@ -743,6 +933,10 @@ wireForm("new-form", "n-create", doCreate);
 /* ---------- Таблиця журналу ---------- */
 const cells = [];   // cells[рядок][колонка]
 const counts = [];  // counts[рядок]
+const avgs = [];    // avgs[рядок] (лише коли ввімкнено оцінки)
+const nameInputs = [];
+let page = "att";   // «att» — відвідуваність (✓ ✗), «grades» — оцінки
+const curMarks = () => page === "grades" ? journal.gmarks : journal.marks;
 let delArmed = false;
 let delTimer = null;
 
@@ -752,11 +946,50 @@ function openJournal(id) {
     keys = datesOf(journal);
     $("j-title").value = journal.title;
     $("range").textContent = fmtFull(journal.from) + " – " + fmtFull(journal.to);
-    buildTable();
+    $("j-grades").checked = !!journal.grades;
+    page = "att";
+    updatePageUI();
+    renderPage();
     show("journal");
+    scrollToToday();
     setSaved(dirty.size ? "saving" : "idle");
     delArmed = false;
     $("del-journal").textContent = "Видалити";
+}
+
+function updatePageUI() {
+    $("tab-grades").hidden = !journal.grades;
+    $("tab-att").setAttribute("aria-pressed", String(page === "att"));
+    $("tab-grades").setAttribute("aria-pressed", String(page === "grades"));
+    $("tab-lessons").setAttribute("aria-pressed", String(page === "lessons"));
+    const labels = {
+        att: "Сторінка «Відвідуваність» — тут лише ✓ (є) і ✗ (немає)",
+        grades: "Сторінка «Оцінки» — тут лише оцінки від 1 до 12",
+        lessons: "Сторінка «Теми уроків і домашні завдання» — що пройшли на уроці і що задано додому"
+    };
+    const legends = {
+        att: "Ліва кнопка миші — ✓ (є), права — ✗ (немає), ще раз — очистити. На телефоні: дотик — ✓, довгий дотик — ✗. З клавіатури: Enter — ✓, X — ✗, Delete — очистити, стрілки — рух по таблиці. «✓ всі» над днем відмічає присутніми всіх, у кого ще немає позначки.",
+        grades: "Дотик або клік по клітинці — вибір оцінки від 1 до 12 (там же можна очистити). З клавіатури: цифри — оцінка (для 12 швидко натисніть 1 і 2), Delete — очистити, стрілки — рух по таблиці.",
+        lessons: "Прізвище та ім’я вписують тут — вони самі з’являються на інших сторінках. «+ Додати урок» створює новий запис угорі зі сьогоднішньою датою. Усе зберігається саме."
+    };
+    $("page-label").textContent = labels[page];
+    $("legend").textContent = legends[page];
+}
+
+function scrollToToday() {
+    const th = document.querySelector("#head th.today");
+    if (!th) return;
+    const w = $("table-wrap");
+    const x = th.getBoundingClientRect().left - w.getBoundingClientRect().left + w.scrollLeft;
+    w.scrollLeft = Math.max(0, x - w.clientWidth / 2 + th.offsetWidth / 2);
+}
+
+function renderPage() {
+    const onLessons = page === "lessons";
+    $("table-wrap").hidden = onLessons;
+    $("lessons").hidden = !onLessons;
+    if (onLessons) buildLessons(); else buildTable();
+    updateStudCount();
 }
 
 function buildTable() {
@@ -771,23 +1004,44 @@ function buildTable() {
         return th;
     };
     tr.append(mk("num", "№"), mk("nm", "Прізвище та ім’я"));
-    keys.forEach((k) => {
+    keys.forEach((k, c) => {
         const d = parseKey(k);
         const th = mk(d.getDay() === 0 || d.getDay() === 6 ? "we" : "", DAY_NAMES[d.getDay()]);
         const small = document.createElement("small");
         small.textContent = k.slice(8, 10) + "." + k.slice(5, 7);
         th.appendChild(small);
+        if (k === keyOf(new Date())) { th.classList.add("today"); th.title = "Сьогодні"; }
+        const all = document.createElement("button");
+        all.type = "button";
+        all.className = "allp";
+        all.dataset.c = c;
+        all.textContent = "✓ всі";
+        all.title = "Відмітити присутніми всіх, у кого ще немає позначки";
+        all.setAttribute("aria-label", "Відмітити присутніми всіх, " + DAY_NAMES[d.getDay()] + " " + fmtFull(k));
+        if (page === "att") th.appendChild(all);
         tr.appendChild(th);
     });
-    const nb = mk("cnt", "Нб");
-    nb.title = "Кількість ✗ за весь період";
-    tr.appendChild(nb);
+    if (page === "att") {
+        const nb = mk("cnt", "Нб");
+        nb.title = "Кількість ✗ за весь період";
+        tr.appendChild(nb);
+    } else {
+        const av = mk("avg", "Сер.");
+        av.title = "Середній бал";
+        tr.appendChild(av);
+    }
+    const dl = mk("del", "");
+    dl.setAttribute("aria-label", "Видалити учня");
+    tr.appendChild(dl);
     head.appendChild(tr);
 
     const tbody = $("rows");
     tbody.replaceChildren();
     cells.length = 0;
     counts.length = 0;
+    avgs.length = 0;
+    nameInputs.length = 0;
+    const todayKey = keyOf(new Date());
 
     journal.names.forEach((name, r) => {
         const row = document.createElement("tr");
@@ -804,13 +1058,20 @@ function buildTable() {
         input.maxLength = 60;
         input.autocomplete = "off";
         input.setAttribute("aria-label", "Учень " + (r + 1));
-        input.addEventListener("input", () => { journal.names[r] = input.value; touch(journal); });
+        input.addEventListener("input", () => { journal.names[r] = input.value; touch(journal); updateStudCount(); });
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); gotoName(r + 1, input.value.trim() !== ""); }
+            else if (e.key === "ArrowDown") { e.preventDefault(); gotoName(r + 1, false); }
+            else if (e.key === "ArrowUp") { e.preventDefault(); gotoName(r - 1, false); }
+        });
+        nameInputs[r] = input;
         nm.appendChild(input);
         row.append(num, nm);
 
         cells[r] = [];
         keys.forEach((k, c) => {
             const td = document.createElement("td");
+            if (k === todayKey) td.className = "tc";
             const b = document.createElement("button");
             b.type = "button";
             b.className = "cell";
@@ -822,40 +1083,410 @@ function buildTable() {
             paintCell(r, c);
         });
 
-        const cnt = document.createElement("td");
-        cnt.className = "cnt";
-        counts[r] = cnt;
-        row.appendChild(cnt);
+        if (page === "att") {
+            const cnt = document.createElement("td");
+            cnt.className = "cnt";
+            counts[r] = cnt;
+            row.appendChild(cnt);
+        } else {
+            const av = document.createElement("td");
+            av.className = "avg";
+            avgs[r] = av;
+            row.appendChild(av);
+        }
+        const dtd = document.createElement("td");
+        dtd.className = "del";
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "rm";
+        rm.dataset.r = r;
+        rm.textContent = "✕";
+        rm.disabled = journal.names.length <= 1;
+        rm.title = "Видалити учня";
+        rm.setAttribute("aria-label", "Видалити учня " + (r + 1));
+        dtd.appendChild(rm);
+        row.appendChild(dtd);
         tbody.appendChild(row);
         paintCount(r);
     });
+    updateStudCount();
+}
+
+function updateStudCount() {
+    const named = journal.names.filter((n) => n.trim()).length;
+    $("stud-count").textContent = "Учнів: " + named + (named !== journal.names.length ? " (рядків: " + journal.names.length + ")" : "");
+}
+
+function gotoName(i, create) {
+    if (i >= 0 && i < nameInputs.length) { nameInputs[i].focus(); return; }
+    if (create && i >= nameInputs.length) addStudent();
 }
 
 function paintCell(r, c) {
-    const v = (journal.marks[keys[c]] || {})[r] || "";
+    const v = (curMarks()[keys[c]] || {})[r] || "";
     const b = cells[r][c];
-    b.dataset.v = v;
-    b.textContent = v === "p" ? "✓" : v === "a" ? "✗" : "";
+    const isGrade = GRADE_RE.test(v);
+    b.dataset.v = isGrade ? "g" : v;
+    b.dataset.g = isGrade ? (+v <= 3 ? "low" : +v <= 6 ? "mid" : +v <= 9 ? "good" : "high") : "";
+    b.textContent = v === "p" ? "✓" : v === "a" ? "✗" : isGrade ? v : "";
     const d = parseKey(keys[c]);
     const who = journal.names[r].trim() || "Учень " + (r + 1);
-    const state = v === "p" ? "є" : v === "a" ? "немає" : "не відмічено";
+    const state = v === "p" ? "є" : v === "a" ? "немає" : isGrade ? "оцінка " + v : page === "grades" ? "без оцінки" : "не відмічено";
     b.setAttribute("aria-label", who + ", " + DAY_NAMES[d.getDay()] + " " + fmtFull(keys[c]) + ": " + state);
 }
 function paintCount(r) {
-    let n = 0;
-    keys.forEach((k) => { if ((journal.marks[k] || {})[r] === "a") n++; });
-    counts[r].textContent = n || "";
+    if (counts[r]) {
+        let n = 0;
+        keys.forEach((k) => { if ((journal.marks[k] || {})[r] === "a") n++; });
+        counts[r].textContent = n || "";
+    }
+    if (avgs[r]) {
+        let sum = 0, cnt = 0;
+        keys.forEach((k) => {
+            const v = (journal.gmarks[k] || {})[r];
+            if (v) { sum += +v; cnt++; }
+        });
+        avgs[r].textContent = cnt ? (sum / cnt).toFixed(1).replace(".", ",") : "";
+    }
 }
 
-function mark(r, c, value) {
+function setMark(r, c, value) {
     const key = keys[c];
-    const day = journal.marks[key] || (journal.marks[key] = {});
-    if (day[r] === value) delete day[r]; else day[r] = value;
-    if (!Object.keys(day).length) delete journal.marks[key];
+    const store = curMarks();
+    const day = store[key] || (store[key] = {});
+    if (value) day[r] = value; else delete day[r];
+    if (!Object.keys(day).length) delete store[key];
     paintCell(r, c);
     paintCount(r);
     touch(journal);
 }
+function mark(r, c, value) {
+    const cur = (curMarks()[keys[c]] || {})[r];
+    setMark(r, c, cur === value ? "" : value);
+}
+
+/* ---------- Скасування (знімок журналу) ---------- */
+const snapshot = () => JSON.stringify({ names: journal.names, marks: journal.marks, gmarks: journal.gmarks, lessons: journal.lessons });
+function restore(snap) {
+    const o = JSON.parse(snap);
+    journal.names = o.names;
+    journal.marks = o.marks;
+    journal.gmarks = o.gmarks || {};
+    journal.lessons = o.lessons || journal.names.map(() => []);
+    renderPage();
+    touch(journal);
+}
+
+let toastTimer = null;
+function toast(text, undo) {
+    $("toast-text").textContent = text;
+    const btn = $("toast-undo");
+    btn.hidden = !undo;
+    btn.onclick = undo ? () => { hideToast(); undo(); } : null;
+    $("toast").hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, undo ? 8000 : 4000);
+}
+function hideToast() {
+    clearTimeout(toastTimer);
+    $("toast").hidden = true;
+}
+
+/* ---------- Усі присутні, учні, сортування ---------- */
+$("head").addEventListener("click", (e) => {
+    const b = e.target.closest(".allp");
+    if (!b) return;
+    const c = +b.dataset.c;
+    const key = keys[c];
+    const snap = snapshot();
+    let n = 0;
+    journal.names.forEach((name, r) => {
+        if (!name.trim()) return;
+        const day = journal.marks[key] || (journal.marks[key] = {});
+        if (!day[r]) { day[r] = "p"; n++; }
+    });
+    if (journal.marks[key] && !Object.keys(journal.marks[key]).length) delete journal.marks[key];
+    if (!n) { toast("У цей день усім учням уже щось відмічено."); return; }
+    journal.names.forEach((_, r) => { paintCell(r, c); paintCount(r); });
+    touch(journal);
+    toast("Присутніми відмічено: " + n, () => restore(snap));
+});
+
+function remapMarks(map) {
+    const one = (src) => {
+        const out = {};
+        Object.keys(src).forEach((date) => {
+            const day = {};
+            Object.keys(src[date]).forEach((k) => {
+                const n = map(+k);
+                if (n >= 0) day[n] = src[date][k];
+            });
+            if (Object.keys(day).length) out[date] = day;
+        });
+        return out;
+    };
+    journal.marks = one(journal.marks);
+    journal.gmarks = one(journal.gmarks);
+}
+
+function addStudent() {
+    if (journal.names.length >= MAX_STUDENTS) { toast("Максимум " + MAX_STUDENTS + " учнів."); return; }
+    journal.names.push("");
+    journal.lessons.push([]);
+    touch(journal);
+    renderPage();
+    const last = nameInputs[nameInputs.length - 1];
+    last.focus();
+    last.scrollIntoView({ block: "nearest" });
+}
+
+function removeStudent(r) {
+    if (journal.names.length <= 1) return;
+    const snap = snapshot();
+    const name = journal.names[r].trim();
+    journal.names.splice(r, 1);
+    journal.lessons.splice(r, 1);
+    remapMarks((old) => old === r ? -1 : old > r ? old - 1 : old);
+    touch(journal);
+    renderPage();
+    toast("Учня" + (name ? " «" + name + "»" : "") + " видалено", () => restore(snap));
+}
+
+function sortNames() {
+    const names = journal.names;
+    const order = names.map((_, i) => i).sort((a, b) => {
+        const A = names[a].trim(), B = names[b].trim();
+        if ((A === "") !== (B === "")) return A === "" ? 1 : -1;
+        return A.localeCompare(B, "uk") || a - b;
+    });
+    if (order.every((v, i) => v === i)) { toast("Список уже відсортований."); return; }
+    const snap = snapshot();
+    const newIdx = [];
+    order.forEach((old, nw) => { newIdx[old] = nw; });
+    const lessons = journal.lessons;
+    journal.names = order.map((i) => names[i]);
+    journal.lessons = order.map((i) => lessons[i]);
+    remapMarks((old) => newIdx[old]);
+    touch(journal);
+    renderPage();
+    toast("Відсортовано за алфавітом", () => restore(snap));
+}
+$("add-student").addEventListener("click", addStudent);
+$("sort-names").addEventListener("click", sortNames);
+
+/* ---------- Вибір оцінки ---------- */
+const picker = $("picker");
+let pickTarget = null;
+(function buildPicker() {
+    const mkBtn = (cls, text, value, label) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        if (cls) b.className = cls;
+        b.textContent = text;
+        b.dataset.value = value;
+        b.setAttribute("aria-label", label);
+        return b;
+    };
+    const top = document.createElement("div");
+    top.className = "row top";
+    top.append(mkBtn("clr", "Очистити оцінку", "", "Очистити оцінку"));
+    const nums = document.createElement("div");
+    nums.className = "row nums";
+    for (let i = 1; i <= 12; i++) nums.appendChild(mkBtn("", String(i), String(i), "Оцінка " + i));
+    picker.append(top, nums);
+})();
+
+function openPicker(r, c) {
+    const b = cells[r][c];
+    pickTarget = { r, c };
+    const cur = (journal.gmarks[keys[c]] || {})[r] || "";
+    picker.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(cur !== "" && x.dataset.value === cur)));
+    picker.hidden = false;
+    const rect = b.getBoundingClientRect();
+    const pw = picker.offsetWidth, ph = picker.offsetHeight;
+    let left = rect.left + rect.width / 2 - pw / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+    let top = rect.bottom + 6;
+    if (top + ph > window.innerHeight - 8) top = Math.max(8, rect.top - ph - 6);
+    picker.style.left = left + "px";
+    picker.style.top = top + "px";
+    const first = picker.querySelector('[aria-pressed="true"]') || picker.querySelector("button");
+    first.focus({ preventScroll: true });
+}
+function closePicker(refocus) {
+    if (picker.hidden) return;
+    picker.hidden = true;
+    if (refocus && pickTarget && cells[pickTarget.r] && cells[pickTarget.r][pickTarget.c]) cells[pickTarget.r][pickTarget.c].focus({ preventScroll: true });
+}
+picker.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || !pickTarget) return;
+    const { r, c } = pickTarget;
+    setMark(r, c, b.dataset.value);
+    closePicker(true);
+});
+document.addEventListener("pointerdown", (e) => {
+    if (!picker.hidden && !picker.contains(e.target) && !e.target.closest(".cell")) closePicker();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePicker(true); });
+window.addEventListener("resize", () => closePicker());
+$("table-wrap").addEventListener("scroll", () => closePicker());
+
+$("j-grades").addEventListener("change", (e) => {
+    if (!e.target.checked && Object.keys(journal.gmarks).length) {
+        e.target.checked = true;
+        toast("Щоб прибрати сторінку оцінок, спочатку видаліть із неї всі оцінки.");
+        return;
+    }
+    journal.grades = e.target.checked;
+    if (!journal.grades && page === "grades") page = "att";
+    touch(journal);
+    updatePageUI();
+    renderPage();
+    if (journal.grades) toast("Додано сторінку «Оцінки». Перемикайте сторінки кнопками вгорі.");
+});
+
+/* ---------- Теми уроків і домашні завдання ---------- */
+const lessonsBox = $("lessons");
+
+function lField(cls, label, el) {
+    const l = document.createElement("label");
+    l.className = "lfield" + (cls ? " " + cls : "");
+    const sp = document.createElement("span");
+    sp.textContent = label;
+    l.append(sp, el);
+    return l;
+}
+
+function buildLessons() {
+    lessonsBox.textContent = "";
+    nameInputs.length = 0;
+    const today = keyOf(new Date());
+    journal.names.forEach((name, r) => {
+        if (!journal.lessons[r]) journal.lessons[r] = [];
+        if (!journal.lessons[r].length) journal.lessons[r].push({ d: today, t: "", h: "", c: "" });   // порожній рядок, щоб було куди писати
+
+        const card = document.createElement("section");
+        card.className = "lcard";
+
+        const head = document.createElement("div");
+        head.className = "lcard-head";
+        const num = document.createElement("div");
+        num.className = "lnum";
+        num.textContent = r + 1;
+        const ni = document.createElement("input");
+        ni.type = "text";
+        ni.maxLength = 60;
+        ni.value = name;
+        ni.placeholder = "Напишіть прізвище та ім’я учня";
+        ni.dataset.lname = r;
+        nameInputs[r] = ni;
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "btn secondary small l-add";
+        add.dataset.r = r;
+        add.textContent = "+ Додати урок";
+        head.append(num, lField("lname", "Прізвище та ім’я", ni), add);
+        card.appendChild(head);
+
+        journal.lessons[r].forEach((e, i) => {
+            const row = document.createElement("div");
+            row.className = "lentry";
+            const mkIn = (f, type) => {
+                const el = type === "area" ? document.createElement("textarea") : document.createElement("input");
+                if (type === "date") el.type = "date";
+                else if (type !== "area") el.type = "text";
+                if (type === "area") el.rows = 2;
+                el.value = e[f];
+                el.dataset.r = r; el.dataset.i = i; el.dataset.f = f;
+                return el;
+            };
+            const dI = mkIn("d", "date");
+            const tI = mkIn("t", "text"); tI.maxLength = 200; tI.placeholder = "Про що був урок";
+            const hI = mkIn("h", "area"); hI.maxLength = 600; hI.placeholder = "Що задано додому";
+            const cI = mkIn("c", "area"); cI.maxLength = 400; cI.placeholder = "Нотатка для себе чи учня";
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "l-del";
+            del.dataset.r = r; del.dataset.i = i;
+            del.textContent = "✕";
+            del.title = "Видалити цей запис";
+            del.setAttribute("aria-label", "Видалити запис про урок " + (i + 1) + " учня " + (r + 1));
+            row.append(lField("ld", "Дата", dI), lField("", "Тема уроку", tI), lField("", "Домашнє завдання", hI), lField("", "Коментар", cI), del);
+            card.appendChild(row);
+        });
+        lessonsBox.appendChild(card);
+    });
+}
+
+lessonsBox.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.lname !== undefined) {
+        journal.names[+t.dataset.lname] = t.value;
+        touch(journal);
+        updateStudCount();
+        return;
+    }
+    if (t.dataset.f === undefined) return;
+    const entry = journal.lessons[+t.dataset.r][+t.dataset.i];
+    if (!entry) return;
+    entry[t.dataset.f] = t.value;
+    touch(journal);
+});
+lessonsBox.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if (e.key === "Enter" && t.dataset.lname !== undefined) {
+        e.preventDefault();
+        gotoName(+t.dataset.lname + 1, t.value.trim() !== "");
+    }
+});
+lessonsBox.addEventListener("click", (e) => {
+    const add = e.target.closest(".l-add");
+    if (add) { addLesson(+add.dataset.r); return; }
+    const del = e.target.closest(".l-del");
+    if (del) removeLesson(+del.dataset.r, +del.dataset.i);
+});
+
+function addLesson(r) {
+    const list = journal.lessons[r];
+    const first = list[0];
+    if (first && !first.t && !first.h && !first.c) {   // угорі вже є порожній запис — не множимо порожні
+        const f = lessonsBox.querySelector('[data-r="' + r + '"][data-i="0"][data-f="t"]');
+        if (f) f.focus();
+        return;
+    }
+    if (list.length >= MAX_LESSONS) { toast("У одного учня максимум " + MAX_LESSONS + " записів."); return; }
+    if (new TextEncoder().encode(JSON.stringify(journal)).length > 900000) {
+        toast("Журнал майже заповнений (ліміт бази — близько 1 МБ). Збережіть його у файл і створіть новий журнал на наступний період.");
+        return;
+    }
+    list.unshift({ d: keyOf(new Date()), t: "", h: "", c: "" });
+    touch(journal);
+    renderPage();
+    const f = lessonsBox.querySelector('[data-r="' + r + '"][data-i="0"][data-f="t"]');
+    if (f) f.focus();
+}
+
+function removeLesson(r, i) {
+    const snap = snapshot();
+    journal.lessons[r].splice(i, 1);
+    touch(journal);
+    renderPage();
+    toast("Запис про урок видалено", () => restore(snap));
+}
+
+$("tabs").addEventListener("click", (e) => {
+    const b = e.target.closest(".tab");
+    if (!b || b.dataset.page === page) return;
+    const w = $("table-wrap");
+    const sl = w.scrollLeft, st = w.scrollTop;
+    page = b.dataset.page;
+    closePicker();
+    updatePageUI();
+    renderPage();
+    w.scrollLeft = sl;
+    w.scrollTop = st;
+});
 
 /* Клітинки: ліва кнопка — ✓, права — ✗, довгий дотик — ✗ */
 const rows = $("rows");
@@ -870,32 +1501,53 @@ rows.addEventListener("pointerdown", (e) => {
     pointerType = e.pointerType;
     const t = target(e);
     clearTimeout(pressTimer);
-    if (t && e.pointerType === "touch") {
+    if (t && e.pointerType === "touch" && page === "att") {
         pressTimer = setTimeout(() => { longPressAt = Date.now(); mark(t.r, t.c, "a"); }, 500);
     }
 });
 ["pointerup", "pointercancel", "pointermove", "pointerleave"].forEach((ev) =>
     rows.addEventListener(ev, () => clearTimeout(pressTimer)));
 rows.addEventListener("click", (e) => {
+    const rm = e.target.closest(".rm");
+    if (rm) { removeStudent(+rm.dataset.r); return; }
     const t = target(e);
     if (!t || Date.now() - longPressAt < 800) return;
-    mark(t.r, t.c, "p");
+    if (page === "grades") openPicker(t.r, t.c);
+    else mark(t.r, t.c, "p");
 });
 rows.addEventListener("contextmenu", (e) => {
     const t = target(e);
-    if (!t) return;
+    if (!t || page === "grades") return;
     e.preventDefault();
     if (pointerType === "touch") return;
     mark(t.r, t.c, "a");
 });
+let gradeBuf = { s: "", t: 0, r: -1, c: -1 };
 rows.addEventListener("keydown", (e) => {
     const t = target(e);
     if (!t) return;
-    if (/^[xXчЧ]$/.test(e.key)) { e.preventDefault(); mark(t.r, t.c, "a"); }
+    const dr = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    const dc = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (dr || dc) {
+        e.preventDefault();
+        const next = cells[t.r + dr] && cells[t.r + dr][t.c + dc];
+        if (next) next.focus();
+        return;
+    }
+    if (page === "att" && /^[xXчЧ]$/.test(e.key)) { e.preventDefault(); mark(t.r, t.c, "a"); }
     else if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
-        const cur = (journal.marks[keys[t.c]] || {})[t.r];
-        if (cur) mark(t.r, t.c, cur);
+        setMark(t.r, t.c, "");
+    }
+    else if (page === "grades" && /^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        const now = Date.now();
+        const same = now - gradeBuf.t < 800 && gradeBuf.r === t.r && gradeBuf.c === t.c;
+        let v = (same ? gradeBuf.s : "") + e.key;
+        if (!GRADE_RE.test(v)) v = e.key;           // наприклад «1» і «3» → оцінка 3
+        if (!GRADE_RE.test(v)) return;               // «0» окремо — не оцінка
+        gradeBuf = { s: v, t: now, r: t.r, c: t.c };
+        setMark(t.r, t.c, v);
     }
 });
 
