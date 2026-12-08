@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
 <title>Мій журнал</title>
 
 <style>
@@ -317,6 +318,37 @@ footer { position: relative; z-index: 1; text-align: center; padding: 20px; marg
     .btn, .jcard { transition: none; }
     .btn:hover, .jcard:hover { transform: none; }
 }
+
+/* Посилання для учня */
+main.mid { max-width: 640px; }
+.share { margin-top: 14px; padding: 14px; text-align: left; background: #fff; border: 1px solid #f2c3d8; border-radius: 14px; }
+.share h3 { margin: 0 0 6px; color: #a94e78; font-size: 17px; }
+.share-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+.share-row input { flex: 1 1 200px; width: auto; }
+.share-item { margin-top: 10px; padding: 10px; background: #fff9fc; border: 1px solid #f2c3d8; border-radius: 12px; }
+.share-item .who { font-weight: bold; color: #8a3a62; margin-bottom: 6px; word-break: break-word; }
+.share-item input { font-size: 13px; padding: 9px 10px; }
+.share-item .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.share-item a.btn { text-decoration: none; text-align: center; }
+.share-item .bad { color: #b3254f; font-size: 13px; margin: 0 0 6px; }
+
+/* Сторінка учня (лише перегляд) */
+.st-sub { margin: 0; }
+.st-upd { font-size: 12px; color: #84506b; margin-top: 4px; }
+.st-sum { margin: 14px 0 0; font-weight: bold; color: #8a3a62; }
+.st-wrap { margin-top: 10px; background: #fff; border: 1px solid #e3a9c3; border-radius: 12px; overflow: hidden; }
+.st-table { width: 100%; border-collapse: collapse; }
+.st-table th, .st-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #f0c4d7; border-right: none; font-size: 15px; }
+.st-table tr:last-child td { border-bottom: none; }
+.st-table th { background: #fce3ef; color: #8a3a62; font-size: 13px; }
+.st-yes { color: #2f7a4f; font-weight: bold; }
+.st-no { color: #b3254f; font-weight: bold; }
+.st-grade { font-weight: bold; font-size: 17px; color: #a94e78; }
+.st-card { margin-top: 10px; padding: 12px 14px; text-align: left; background: #fff; border: 1px solid #f2c3d8; border-radius: 12px; }
+.st-card .d { font-size: 13px; color: #84506b; font-weight: bold; }
+.st-card .k { font-size: 12px; color: #84506b; margin-top: 8px; }
+.st-card .v { color: #5a2e44; white-space: pre-wrap; word-break: break-word; }
+.st-empty { margin-top: 14px; color: #84506b; }
 </style>
 </head>
 
@@ -425,15 +457,47 @@ footer { position: relative; z-index: 1; text-align: center; padding: 20px; marg
         <button class="link" data-go="menu">← Назад</button>
     </section>
 
+
+    <!-- Сторінка учня: лише перегляд -->
+    <section id="view-student" hidden>
+        <div class="logo" aria-hidden="true">🎓</div>
+        <h2 id="st-name">Журнал</h2>
+        <p class="st-sub" id="st-sub"></p>
+        <p class="st-upd" id="st-upd"></p>
+        <p class="warn" id="st-err" hidden></p>
+        <div id="st-content">
+            <div class="tabs" id="st-tabs" role="group" aria-label="Розділи">
+                <button type="button" class="tab" data-st="att">✓ ✗ Відвідуваність</button>
+                <button type="button" class="tab" data-st="grades" id="st-tab-grades" hidden>12 Оцінки</button>
+                <button type="button" class="tab" data-st="lessons">✎ Уроки і домашні завдання</button>
+            </div>
+            <div id="st-body"></div>
+        </div>
+    </section>
+
     <!-- Журнал -->
     <section id="view-journal" hidden>
         <div class="topbar">
             <button class="btn secondary small" data-go="menu">← Меню</button>
             <span class="saved" id="saved" aria-live="polite"></span>
             <div class="actions">
+                <button class="btn secondary small" id="share-open">🔗 Посилання для учня</button>
                 <button class="btn primary small" id="save-file">Зберегти у файл</button>
                 <button class="btn secondary small" id="del-journal">Видалити</button>
             </div>
+        </div>
+
+        <div class="share" id="share-panel" hidden>
+            <h3>Посилання для учня (лише перегляд)</h3>
+            <p class="hint">Введіть ім’я учня так, як воно записане в журналі. Якщо такий учень є — з’явиться посилання. Учень побачить лише свої відвідуваність, оцінки, теми уроків і домашні завдання, і нічого не зможе змінити.</p>
+            <label for="sh-name">Ім’я учня</label>
+            <div class="share-row">
+                <input id="sh-name" type="text" list="sh-names" maxlength="60" placeholder="Наприклад, Андрищак Андрій" autocomplete="off">
+                <datalist id="sh-names"></datalist>
+                <button class="btn primary small" type="button" id="sh-create">Створити посилання</button>
+            </div>
+            <p class="msg" id="sh-msg" role="alert"></p>
+            <div id="sh-list"></div>
         </div>
 
         <div class="title-row">
@@ -564,10 +628,11 @@ function dbError(e) {
 }
 
 /* ---------- Екрани ---------- */
-const views = ["loading", "home", "login", "register", "menu", "new", "journal"];
+const views = ["loading", "home", "login", "register", "menu", "new", "journal", "student"];
 function show(name) {
     views.forEach((v) => { $("view-" + v).hidden = v !== name; });
     $("app").classList.toggle("wide", name === "journal");
+    $("app").classList.toggle("mid", name === "student");
     closePicker();
     hideToast();
     document.querySelectorAll(".msg").forEach((m) => { m.textContent = ""; m.classList.remove("ok"); });
@@ -721,7 +786,9 @@ let storeUid = null;
 let journal = null;
 let keys = [];
 
-function resetStore() { store = { journals: [] }; storeUid = null; journal = null; dirty.clear(); }
+const shareCache = {};   // id журналу → [{ token, student }]
+const lastSent = {};     // token → останній надісланий вміст (щоб не писати зайвого)
+function resetStore() { store = { journals: [] }; storeUid = null; journal = null; dirty.clear(); Object.keys(shareCache).forEach((k) => delete shareCache[k]); Object.keys(lastSent).forEach((k) => delete lastSent[k]); }
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -836,6 +903,7 @@ async function flush() {
             return j ? fb.fsM.setDoc(jDoc(uid, id), toDb(j)) : null;
         }));
         setSaved(dirty.size ? "saving" : "ok");
+        syncShares(uid, ids);
     } catch (e) {
         console.error("Збереження:", e);
         lastSaveError = dbError(e);
@@ -955,6 +1023,7 @@ function openJournal(id) {
     setSaved(dirty.size ? "saving" : "idle");
     delArmed = false;
     $("del-journal").textContent = "Видалити";
+    $("share-panel").hidden = true;
 }
 
 function updatePageUI() {
@@ -1581,6 +1650,7 @@ $("del-journal").addEventListener("click", () => {
     store.journals = store.journals.filter((j) => j.id !== id);
     dirty.delete(id);
     fb.fsM.deleteDoc(jDoc(uid, id)).catch((e) => setMsg("menu-msg", dbError(e)));
+    purgeShares(id);
     openMenu();
 });
 
@@ -1604,10 +1674,307 @@ $("open-file").addEventListener("change", async (e) => {
     }
 });
 
+/* ---------- Посилання для учнів (лише перегляд) ---------- */
+/* Кожне посилання — окремий документ shares/{випадковий токен} лише з даними ОДНОГО учня.
+   Читати його може будь-хто, хто знає токен; змінювати чи переглядати список — лише вчитель (правила Firestore). */
+const sDoc = (t) => fb.fsM.doc(fb.db, "shares", t);
+const sCol = () => fb.fsM.collection(fb.db, "shares");
+
+const normName = (s) => String(s == null ? "" : s).toLowerCase().replace(/[’ʼ`´]/g, "'").replace(/\s+/g, " ").trim();
+const nameKey = (s) => normName(s).split(" ").sort().join(" ");   // «Андрій Андрищак» = «Андрищак Андрій»
+function findRows(j, name) {
+    const k = nameKey(name);
+    if (!k) return [];
+    const out = [];
+    j.names.forEach((n, i) => { if (nameKey(n) === k) out.push(i); });
+    return out;
+}
+
+function newToken() {
+    const b = new Uint8Array(24);
+    crypto.getRandomValues(b);
+    let bin = "";
+    b.forEach((x) => { bin += String.fromCharCode(x); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function sharePayload(j, row, uid) {
+    const att = {}, gr = {};
+    Object.keys(j.marks).forEach((d) => { const v = j.marks[d] && j.marks[d][row]; if (v) att[d] = v; });
+    Object.keys(j.gmarks).forEach((d) => { const v = j.gmarks[d] && j.gmarks[d][row]; if (v) gr[d] = v; });
+    // «Коментар» (c) навмисно НЕ передаємо: це може бути нотатка вчителя для себе
+    const lessons = (j.lessons[row] || []).filter((e) => e.t || e.h).map((e) => ({ d: e.d, t: e.t, h: e.h }));
+    return {
+        ownerUid: uid, journalId: j.id, student: j.names[row].trim(), title: j.title,
+        from: j.from, to: j.to, grades: !!j.grades, att, gr, lessons, updated: Date.now()
+    };
+}
+
+async function loadShares(jid) {
+    const q = fb.fsM.query(sCol(), fb.fsM.where("ownerUid", "==", currentUser.uid), fb.fsM.where("journalId", "==", jid));
+    const snap = await fb.fsM.getDocs(q);
+    shareCache[jid] = snap.docs.map((d) => ({ token: d.id, student: String(d.data().student || "") }));
+    return shareCache[jid];
+}
+
+/* Після кожного збереження журналу оновлюємо його посилання (лише якщо дані учня змінилися) */
+async function syncShares(uid, ids) {
+    for (const id of ids) {
+        const j = store.journals.find((x) => x.id === id);
+        if (!j) continue;
+        try {
+            const list = shareCache[id] || await loadShares(id);
+            for (const s of list) {
+                const rows = findRows(j, s.student);
+                if (rows.length !== 1) continue;   // учня перейменовано/видалено — дані не чіпаємо
+                const payload = sharePayload(j, rows[0], uid);
+                const sig = JSON.stringify(Object.assign({}, payload, { updated: 0 }));
+                if (lastSent[s.token] === sig) continue;
+                await fb.fsM.setDoc(sDoc(s.token), payload);
+                lastSent[s.token] = sig;
+            }
+        } catch (e) { console.error("Посилання учнів:", e); }
+    }
+}
+
+async function purgeShares(jid) {
+    try {
+        const list = shareCache[jid] || await loadShares(jid);
+        await Promise.all(list.map((s) => fb.fsM.deleteDoc(sDoc(s.token))));
+        delete shareCache[jid];
+    } catch (e) { console.error("Видалення посилань:", e); }
+}
+
+const shareUrl = (t) => location.origin + location.pathname + "#s=" + t;
+
+async function renderShareList() {
+    const j = journal;
+    const box = $("sh-list");
+    let list;
+    try { list = shareCache[j.id] || await loadShares(j.id); }
+    catch (e) { setMsg("sh-msg", dbError(e)); return; }
+    if (journal !== j) return;
+    box.replaceChildren();
+    $("sh-names").replaceChildren(...j.names.filter((n) => n.trim()).map((n) => { const o = document.createElement("option"); o.value = n.trim(); return o; }));
+    if (location.protocol !== "http:" && location.protocol !== "https:") {
+        setMsg("sh-msg", "Ви відкрили журнал як файл на пристрої. Посилання працюватимуть для учнів, лише якщо журнал відкрито з сайту (https://…).");
+    }
+    list.forEach((s) => {
+        const item = document.createElement("div");
+        item.className = "share-item";
+        const who = document.createElement("div");
+        who.className = "who";
+        who.textContent = s.student;
+        item.appendChild(who);
+        if (findRows(j, s.student).length !== 1) {
+            const bad = document.createElement("p");
+            bad.className = "bad";
+            bad.textContent = "⚠ Учня з таким іменем зараз немає в журналі (або їх кілька) — дані за посиланням більше не оновлюються.";
+            item.appendChild(bad);
+        }
+        const inp = document.createElement("input");
+        inp.type = "text"; inp.readOnly = true; inp.value = shareUrl(s.token);
+        inp.setAttribute("aria-label", "Посилання для " + s.student);
+        inp.addEventListener("focus", () => inp.select());
+        const btns = document.createElement("div");
+        btns.className = "btns";
+        const copy = document.createElement("button");
+        copy.type = "button"; copy.className = "btn primary small"; copy.textContent = "Копіювати";
+        copy.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(inp.value); toast("Посилання скопійовано."); }
+            catch (e) { inp.focus(); inp.select(); toast("Виділено — натисніть «Копіювати» у меню телефона або Ctrl+C."); }
+        });
+        const open = document.createElement("a");
+        open.className = "btn secondary small"; open.textContent = "Відкрити";
+        open.href = inp.value; open.target = "_blank"; open.rel = "noopener";
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "btn secondary small"; del.textContent = "Вимкнути";
+        let armed = false, t = null;
+        del.addEventListener("click", async () => {
+            if (!armed) {
+                armed = true; del.textContent = "Точно вимкнути?";
+                clearTimeout(t); t = setTimeout(() => { armed = false; del.textContent = "Вимкнути"; }, 4000);
+                return;
+            }
+            clearTimeout(t);
+            try {
+                await fb.fsM.deleteDoc(sDoc(s.token));
+                const arr = shareCache[j.id] || [];
+                const k = arr.findIndex((x) => x.token === s.token);
+                if (k >= 0) arr.splice(k, 1);
+                delete lastSent[s.token];
+                if (journal === j) renderShareList();
+                toast("Посилання вимкнено — воно більше не відкриється.");
+            } catch (e) { setMsg("sh-msg", dbError(e)); }
+        });
+        btns.append(copy, open, del);
+        item.append(inp, btns);
+        box.appendChild(item);
+    });
+}
+
+async function createShare() {
+    const j = journal;
+    const name = $("sh-name").value.trim();
+    if (!name) { setMsg("sh-msg", "Введіть ім’я учня."); return; }
+    const rows = findRows(j, name);
+    if (!rows.length) { setMsg("sh-msg", "Учня «" + name + "» немає в списку цього журналу. Перевірте написання."); return; }
+    if (rows.length > 1) { setMsg("sh-msg", "У журналі кілька учнів з таким іменем. Зробіть імена різними (наприклад, додайте ініціал) і спробуйте знову."); return; }
+    const uid = currentUser.uid;
+    try {
+        const list = shareCache[j.id] || await loadShares(j.id);
+        const real = j.names[rows[0]].trim();
+        if (list.some((s) => nameKey(s.student) === nameKey(real))) {
+            setMsg("sh-msg", "Для цього учня посилання вже є — воно нижче.", true);
+            renderShareList();
+            return;
+        }
+        const token = newToken();
+        const payload = sharePayload(j, rows[0], uid);
+        await fb.fsM.setDoc(sDoc(token), payload);
+        lastSent[token] = JSON.stringify(Object.assign({}, payload, { updated: 0 }));
+        list.push({ token, student: real });
+        $("sh-name").value = "";
+        await renderShareList();
+        setMsg("sh-msg", "Готово! Посилання створено — надішліть його учневі.", true);
+    } catch (e) { setMsg("sh-msg", dbError(e)); }
+}
+
+$("share-open").addEventListener("click", () => {
+    const p = $("share-panel");
+    p.hidden = !p.hidden;
+    if (!p.hidden) { $("sh-msg").textContent = ""; renderShareList(); $("sh-name").focus({ preventScroll: true }); }
+});
+wireForm("share-panel", "sh-create", () => withBusy("sh-create", createShare));
+
+/* ---------- Сторінка учня: лише перегляд, жодних полів введення ---------- */
+let stData = null;
+let stPage = "att";
+const stToken = () => { const m = /^#s=([A-Za-z0-9_-]{20,64})$/.exec(location.hash); return m ? m[1] : null; };
+
+function stError(text) {
+    $("st-name").textContent = "Журнал";
+    $("st-sub").textContent = "";
+    $("st-upd").textContent = "";
+    $("st-content").hidden = true;
+    $("st-err").textContent = text;
+    $("st-err").hidden = false;
+    show("student");
+}
+
+async function openStudent(token) {
+    show("loading");
+    try {
+        const snap = await fb.fsM.getDoc(sDoc(token));
+        if (!snap.exists()) { stError("Це посилання недійсне або його вимкнув учитель. Попросіть вчителя надіслати нове."); return; }
+        stData = snap.data();
+        stPage = "att";
+        $("st-err").hidden = true;
+        $("st-content").hidden = false;
+        $("st-name").textContent = String(stData.student || "Учень");
+        const per = validKey(stData.from) && validKey(stData.to) ? fmtFull(stData.from) + " – " + fmtFull(stData.to) : "";
+        $("st-sub").textContent = [String(stData.title || "").trim(), per].filter(Boolean).join(" · ");
+        const u = Number(stData.updated);
+        if (u) { const d = new Date(u); $("st-upd").textContent = "Оновлено: " + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + " о " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+        $("st-tab-grades").hidden = !stData.grades;
+        drawStudent();
+        show("student");
+    } catch (e) {
+        console.error(e);
+        stError("Не вдалося завантажити. Перевірте інтернет і оновіть сторінку.");
+    }
+}
+
+function stTable(headers, rows) {
+    const wrap = document.createElement("div");
+    wrap.className = "st-wrap";
+    const t = document.createElement("table");
+    t.className = "st-table";
+    const tr = document.createElement("tr");
+    headers.forEach((h) => { const th = document.createElement("th"); th.textContent = h; tr.appendChild(th); });
+    const thead = document.createElement("thead"); thead.appendChild(tr); t.appendChild(thead);
+    const tb = document.createElement("tbody");
+    rows.forEach((cells) => {
+        const r = document.createElement("tr");
+        cells.forEach((c) => { const td = document.createElement("td"); td.textContent = c.text; if (c.cls) td.className = c.cls; r.appendChild(td); });
+        tb.appendChild(r);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+    return wrap;
+}
+const stDate = (k) => DAY_NAMES[parseKey(k).getDay()] + " " + fmtFull(k);
+const stEmpty = (text) => { const p = document.createElement("p"); p.className = "st-empty"; p.textContent = text; return p; };
+
+function drawStudent() {
+    document.querySelectorAll("#st-tabs .tab").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.st === stPage)));
+    const body = $("st-body");
+    body.replaceChildren();
+    const d = stData;
+    if (stPage === "att") {
+        const att = d.att && typeof d.att === "object" ? d.att : {};
+        const keys = Object.keys(att).filter((k) => validKey(k) && (att[k] === "p" || att[k] === "a")).sort().reverse();
+        const p = keys.filter((k) => att[k] === "p").length;
+        if (!keys.length) { body.appendChild(stEmpty("Поки що немає відміток відвідуваності.")); return; }
+        const sum = document.createElement("p");
+        sum.className = "st-sum";
+        sum.textContent = "Був: " + p + " · Не було: " + (keys.length - p);
+        body.appendChild(sum);
+        body.appendChild(stTable(["Дата", "Відвідування"], keys.map((k) => [
+            { text: stDate(k) },
+            att[k] === "p" ? { text: "✓ був", cls: "st-yes" } : { text: "✗ не було", cls: "st-no" }
+        ])));
+    } else if (stPage === "grades") {
+        const gr = d.gr && typeof d.gr === "object" ? d.gr : {};
+        const keys = Object.keys(gr).filter((k) => validKey(k) && GRADE_RE.test(String(gr[k]))).sort().reverse();
+        if (!keys.length) { body.appendChild(stEmpty("Поки що немає оцінок.")); return; }
+        const avg = keys.reduce((a, k) => a + Number(gr[k]), 0) / keys.length;
+        const sum = document.createElement("p");
+        sum.className = "st-sum";
+        sum.textContent = "Середній бал: " + (Math.round(avg * 10) / 10).toString().replace(".", ",") + " (оцінок: " + keys.length + ")";
+        body.appendChild(sum);
+        body.appendChild(stTable(["Дата", "Оцінка"], keys.map((k) => [{ text: stDate(k) }, { text: String(gr[k]), cls: "st-grade" }])));
+    } else {
+        const ls = Array.isArray(d.lessons) ? d.lessons.filter((e) => e && typeof e === "object") : [];
+        ls.sort((a, b) => String(b.d || "").localeCompare(String(a.d || "")));
+        if (!ls.length) { body.appendChild(stEmpty("Поки що немає записів про уроки.")); return; }
+        ls.forEach((e) => {
+            const c = document.createElement("div");
+            c.className = "st-card";
+            const dd = document.createElement("div");
+            dd.className = "d";
+            dd.textContent = validKey(e.d) ? stDate(e.d) : "Без дати";
+            c.appendChild(dd);
+            const add = (label, val) => {
+                const v = String(val == null ? "" : val).trim();
+                if (!v) return;
+                const k = document.createElement("div"); k.className = "k"; k.textContent = label;
+                const x = document.createElement("div"); x.className = "v"; x.textContent = v;
+                c.append(k, x);
+            };
+            add("Тема уроку", e.t);
+            add("Домашнє завдання", e.h);
+            body.appendChild(c);
+        });
+    }
+}
+$("st-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest(".tab");
+    if (!b || !stData || b.dataset.st === stPage) return;
+    stPage = b.dataset.st;
+    drawStudent();
+});
+window.addEventListener("hashchange", () => { if (stToken() || stData) location.reload(); });
+
 /* ---------- Старт ---------- */
 $("year").textContent = new Date().getFullYear();
 (async () => {
+    const tok = stToken();
     const ok = await initFirebase();
+    if (tok) {   // відкрито посилання учня: без входу, лише перегляд
+        if (!ok) stError("Не вдалося підключитися. Перевірте інтернет і оновіть сторінку.");
+        else await openStudent(tok);
+        return;
+    }
     if (!ok) { $("fb-detail").textContent = "Деталі: " + fbError; $("fb-error").hidden = false; show("home"); return; }
     fb.authM.onAuthStateChanged(fb.auth, onAuth);
 })();
